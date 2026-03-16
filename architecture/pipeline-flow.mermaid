@@ -1,0 +1,73 @@
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#1a1a2e', 'primaryTextColor': '#e0e0e0', 'primaryBorderColor': '#6c63ff', 'lineColor': '#6c63ff', 'secondaryColor': '#16213e', 'tertiaryColor': '#0f3460', 'fontFamily': 'Inter, system-ui, sans-serif'}}}%%
+
+flowchart TD
+    subgraph DISCOVER["1. DISCOVER"]
+        A[scout-jobs<br/><i>Web search + rank + deduplicate</i>]
+    end
+
+    subgraph TRACK["2. TRACK"]
+        B[tracker-sync-database<br/><i>Import, status management, schema ops</i>]
+    end
+
+    subgraph TAILOR["3. TAILOR"]
+        C[tailor-resume<br/><i>ATS keyword analysis + XML editing</i>]
+        D[pantry-fetch-evidence<br/><i>Master Resume STAR bullet retrieval</i>]
+        C -->|Keyword Gap Report| D
+        D -->|Evidence JSON| C
+    end
+
+    subgraph QUALITY["4. QUALITY GATE"]
+        E[critic-audit-alignment<br/><i>4-dimension scoring: SI + KS + Fluff + SoWhat</i>]
+    end
+
+    subgraph COVER["5. COVER LETTER"]
+        F[tailor-cover-letter<br/><i>Company-specific, complement resume</i>]
+    end
+
+    subgraph QUALITY2["6. QUALITY GATE"]
+        G[critic-audit-alignment<br/><i>4-dimension scoring: Specificity + Complement + Tone + ReadTest</i>]
+    end
+
+    subgraph SUBMIT["7. SUBMIT"]
+        H[submit-application<br/><i>Browser automation + form filling</i>]
+    end
+
+    subgraph OPTIMIZE["MONITORING LAYER"]
+        I[architect-optimize-workflow<br/><i>Pipeline diagnostics, drift detection, strategy pivots</i>]
+    end
+
+    A -->|recommended_jobs.xlsx| B
+    B -->|Job ID + URL + metadata| C
+    C -->|Tailored Resume .docx + JD .pdf| E
+
+    E -->|"GO (Score >= 90)"| F
+    E -.->|"ITERATE / HARD FAIL"| C
+
+    F -->|Cover Letter .docx| G
+
+    G -->|"GO (Score >= 90)"| H
+    G -.->|"ITERATE / HARD FAIL"| F
+
+    H -->|Status: Applied| B
+
+    I -.->|Audits & optimizes| A
+    I -.->|Audits & optimizes| C
+    I -.->|Audits & optimizes| E
+    I -.->|Audits & optimizes| F
+
+    O[run-pipeline<br/><i>Orchestrator: chains all skills end-to-end</i>] -.->|Orchestrates| A
+    O -.->|Orchestrates| B
+    O -.->|Orchestrates| C
+    O -.->|Orchestrates| E
+    O -.->|Orchestrates| F
+    O -.->|Orchestrates| G
+    O -.->|Orchestrates| H
+
+    style DISCOVER fill:#0f3460,stroke:#6c63ff,stroke-width:2px
+    style TRACK fill:#16213e,stroke:#6c63ff,stroke-width:2px
+    style TAILOR fill:#1a1a2e,stroke:#6c63ff,stroke-width:2px
+    style QUALITY fill:#0f3460,stroke:#e94560,stroke-width:2px
+    style COVER fill:#1a1a2e,stroke:#6c63ff,stroke-width:2px
+    style QUALITY2 fill:#0f3460,stroke:#e94560,stroke-width:2px
+    style SUBMIT fill:#16213e,stroke:#00b894,stroke-width:2px
+    style OPTIMIZE fill:#1a1a2e,stroke:#fdcb6e,stroke-width:2px,stroke-dasharray: 5 5

@@ -1,0 +1,261 @@
+================================================================================
+ROUND 5 CRITIC-AUDIT-ALIGNMENT WORKFLOW - EXECUTIVE SUMMARY
+Date: 2026-03-07
+================================================================================
+
+AUDIT RESULTS
+═════════════════════════════════════════════════════════════════════════════
+
+JOB 25: GoHighLevel - Sr. Director, Product Management - AI Products
+  • Composite Score: 62.0/100 → HARD FAIL (needs 70+)
+  • Semantic Integrity: 100/100 ✓ (pristine)
+  • Keyword Saturation: 50/100 ⚠️ (weak)
+  • Action-to-Fluff: 60/100 ⚠️ (weak)
+  • So What?: 40/100 ❌ (critical failure)
+
+JOB 7: Five9 - Senior Director – Product Management – Digital Engagement
+  • Composite Score: 43.5/100 → HARD FAIL (needs 70+)
+  • Semantic Integrity: 50/100 ⚠️ (embellished)
+  • Keyword Saturation: 30/100 ❌ (critical failure)
+  • Action-to-Fluff: 60/100 ⚠️ (weak)
+  • So What?: 40/100 ❌ (critical failure)
+
+
+KEY FINDINGS
+═════════════════════════════════════════════════════════════════════════════
+
+1. SEMANTIC INTEGRITY ISSUES
+
+GoHighLevel: PRISTINE (100%)
+  • All 5 bullets verified or legitimately rephrased
+  • "Designed" → "Architected" is acceptable JD vocabulary reframe
+  • No hallucinations, no embellishments
+  • VERDICT: Tailoring is truthful
+
+Five9: EMBELLISHED (50%)
+  • Bullet 4 contains SCOPE CHANGE: "tax professionals" → "contact center agents"
+  • Also changes: "customer care agents" → "contact center agents"
+  • This redefines the user population from domain-specific (tax) to broader
+    (contact center support)
+  • VERDICT: Semantic dishonesty. Must be reverted in R6.
+
+
+2. KEYWORD SATURATION COLLAPSE (Both Jobs)
+
+GoHighLevel: 50/100 (Found 5/10 keywords)
+  • Found: "AI product vision", "monetization", "customer trust", "reliable",
+    "scalable"
+  • Missing: "AI adoption", "AI roadmap", "usage metrics", "customer value",
+    "platform differentiation"
+  • JD emphasis: "Direct accountability for AI adoption, usage metrics, and
+    monetization strategies"
+  • VERDICT: Critical keywords "AI adoption" and "usage metrics" are missing
+
+Five9: 30/100 (Found 3/10 keywords)
+  • Found: "digital engagement", "omnichannel", "channel engagement"
+  • Missing: "cloud contact center", "email", "SMS", "social messaging",
+    "inbound", "outreach", "product roadmap"
+  • JD emphasis: "Digital channel engagement both for inbound and outreach...
+    including Email, SMS, Social Messaging"
+  • VERDICT: Catastrophic failure. Resume is generic AI language, not
+    Five9-specific. Suggests job-fit misalignment.
+
+
+3. "SO WHAT?" CRITICAL FAILURE (Both Jobs)
+
+Both scored 40/100: 0 passing, 4 weak, 1 failing
+
+ROOT CAUSE: Metrics are present but buried mid-sentence. Outcome is vague or
+indirect. No bullet has clear "metric + outcome" pairing at the front.
+
+Examples:
+  ❌ Bullet 1 (GH & F9): "Defined AI product vision and roadmap..." (no metric,
+     no outcome — reads as job description)
+  ⚠️ Bullet 3 (GH & F9): "...delivering 10%+ lead conversion lift and $50M+
+     incremental revenue at 400% ROI..." (strong metrics, but buried
+     mid-sentence after "balancing practical execution with quality assurance")
+  ❌ Bullet 5 (GH & F9): "...serving 20M+ calls and 500K+ chats..." (volume, not
+     outcome. What was the impact? Revenue? Adoption?)
+
+VERDICT: Tailored resumes prioritize SMOOTH PROSE over METRIC CLARITY.
+
+
+4. PROGRESSION FROM R4 → R5
+
+GoHighLevel:  79.2 → 62.0 (-17.2 points)
+Five9:        76.1 → 43.5 (-32.6 points)
+
+What happened:
+  • Keyword Saturation: Both dropped from 100% to 50%/30%
+  • Semantic Integrity (F9): Dropped from 100% to 50% (scope embellishment)
+  • These drops suggest the tailored resumes were optimized for action verbs and
+    smooth prose, not JD keyword embedding or semantic honesty
+
+
+ROOT CAUSE ANALYSIS
+═════════════════════════════════════════════════════════════════════════════
+
+PROBLEM: Optimization for Readability over Relevance
+
+The tailored resumes were optimized for:
+  1. Smooth, narrative prose
+  2. Strong action verbs ("architected", "formulated", "optimized")
+  3. JD vocabulary flair ("practical execution", "quality assurance",
+     "omnichannel", "reliable", "scalable")
+
+But sacrificed:
+  1. Metric clarity (metrics buried mid-sentence)
+  2. Outcome clarity (outcome is vague or indirect)
+  3. JD keyword embedding (top 10 keywords not explicitly in bullets)
+  4. Semantic honesty (Five9: scope expansion to false population)
+
+EXAMPLE OF THE PROBLEM:
+
+Instead of:
+  "Delivered AI-assisted workflows for customer-facing professionals, reducing
+   AHT by 8% and improving CSAT by 15% through data-driven human-AI
+   collaboration"
+
+The tailored resume has:
+  "Built AI-assisted workflows for customer-facing professionals, optimizing
+   human-AI collaboration through reliable, scalable systems reducing average
+   handling time by 8% and improving satisfaction scores by 15%"
+
+The second reads SMOOTHER but OBSCURES the core impact.
+
+
+HONEST ASSESSMENT
+═════════════════════════════════════════════════════════════════════════════
+
+GOHIGHLEVEL: 62.0/100
+Status: HARD FAIL but FIXABLE
+  ✓ Semantic integrity is clean (no honesty issues)
+  ✗ Keyword saturation is weak (missing "AI adoption", "usage metrics")
+  ✗ So What? is critically weak (no metric + outcome clarity)
+
+  Verdict: Resume is TRUTHFUL but not RELEVANT or CLEAR. Fixable with R6
+           restructuring focused on:
+           1. Leading with metric + outcome
+           2. Injecting top 10 JD keywords
+           Estimated impact: 62 → 75-85
+           Effort: 2-3 hours
+           Recommended: AGGRESSIVE pursuit after R6 fixes
+
+FIVE9: 43.5/100
+Status: HARD FAIL and QUESTIONABLE FIT
+  ✗ Semantic integrity compromised (scope embellishment)
+  ✗ Keyword saturation is catastrophic (missing Email, SMS, digital channels)
+  ✗ So What? is critically weak (same as GH)
+
+  Verdict: Resume has HONESTY ISSUE (must be fixed) plus FUNDAMENTAL GAP (you
+           don't have email/SMS expertise). Even after fixes:
+           1. Embellishment reversal
+           2. So What? restructuring
+           3. Keyword injection (except email/SMS, which are unfixable)
+           Estimated impact: 43.5 → 60-70 (might not reach GO)
+           Effort: 2-3 hours
+           Recommended: Fix embellishment, fix clarity, but reconsider whether
+                        Five9 is strong fit given digital channel gap
+
+
+R6 RECOMMENDATIONS
+═════════════════════════════════════════════════════════════════════════════
+
+SHARED FIXES (Both Jobs)
+
+Priority 1: FIX "SO WHAT?" STRUCTURE (Impact: +20-30 points)
+  • Lead each bullet with metric + outcome
+  • "Delivered X, reducing Y by Z%, improving A by B%..."
+  • Tuck supporting details (tactics, quality language) at the end
+  • Apply to all H&R Block bullets
+
+Priority 2: INJECT JD KEYWORDS (Impact: +15-25 points)
+  • GoHighLevel: Add "AI adoption", "AI roadmap", "usage metrics", "platform
+    differentiation", "customer value"
+  • Five9: Add "cloud contact center" (but NOT email/SMS without expertise)
+  • Verify top 10 keywords appear in STAR bullets, not just headers
+
+Priority 3: REMOVE FLUFF "ASSIST" (Impact: +5-10 points)
+  • Bullets 2 & 4: Replace passive language with stronger verbs
+  • "Coordinating...to develop" → "Partnered with...to deliver"
+  • "Optimizing collaboration with" → "Optimizing collaboration through"
+
+FIVE9-SPECIFIC FIXES
+
+URGENT: Revert Scope Embellishment (Impact: +10 points to SI)
+  • BEFORE: "...for customer-facing professionals and CONTACT CENTER AGENTS..."
+  • AFTER: "...for CUSTOMER-FACING PROFESSIONALS..."
+  • Why: Removes false claim of contact center expertise while staying truthful
+
+
+EFFORT ESTIMATE
+═════════════════════════════════════════════════════════════════════════════
+
+GoHighLevel:
+  • Fix So What? structure: 1-2 hours
+  • Inject JD keywords: 30-45 minutes
+  • Remove fluff: 15 minutes
+  • Total: 2-3 hours
+  • Expected final score: 75-85 (ITERATE → GO)
+
+Five9:
+  • Fix So What? structure: 1-2 hours
+  • Revert scope embellishment: 10 minutes
+  • Inject JD keywords: 30-45 minutes (minus email/SMS)
+  • Remove fluff: 15 minutes
+  • Total: 2-3 hours
+  • Expected final score: 60-70 (HARD FAIL → ITERATE, unlikely GO without
+    addressing fundamental email/SMS gap)
+
+
+PRIORITY FOR R6 WORK
+═════════════════════════════════════════════════════════════════════════════
+
+1. GoHighLevel (HIGHER PRIORITY)
+   • Clean semantic integrity means no honesty issues to fix
+   • Keyword saturation and So What? failures are structural, not fundamental
+   • High likelihood of reaching 70+ score after fixes
+   • Strong job-fit alignment
+   • Recommend: Aggressive pursuit after R6
+
+2. Five9 (LOWER PRIORITY)
+   • Semantic embellishment + job-fit gaps
+   • Email/SMS expertise gap is unfixable
+   • Lower likelihood of reaching 70+ even after fixes
+   • Recommend: Fix embellishment, fix clarity, but reconsider job fit
+
+
+MATERIAL FILES
+═════════════════════════════════════════════════════════════════════════════
+
+All audit materials saved to:
+  • R5_CRITIC_AUDIT_REPORT_2026-03-07.md (full detailed report)
+  • R5_EXECUTIVE_SUMMARY.txt (this file)
+  • Tailored resumes:
+    - /Tailored Resumes/GoHighLevel - Sr. Director, Product Management - AI
+      Products/Resume - Dominic Garcia - GoHighLevel - Sr. Director, Product
+      Management - AI Products.docx
+    - /Tailored Resumes/Five9 - Senior Director – Product Management – Digital
+      Engagement/Resume - Dominic Garcia - Five9 - Sr. Director, Product
+      Management - Digital Engagement.docx
+
+
+METHODOLOGY
+═════════════════════════════════════════════════════════════════════════════
+
+Audit criteria:
+  • 2A Semantic Integrity: Verified/Rephrased/Embellished/Hallucinated
+  • 2B Keyword Saturation: Top 10 JD keywords
+  • 2C Action-to-Fluff: Blocklist scan for passive language
+  • 2D So What?: Metric + Outcome clarity (STAR bullets only)
+
+Composite formula: SI×0.25 + KS×0.30 + Fluff×0.20 + SoWhat×0.25
+  • 90+: GO
+  • 70-89: ITERATE
+  • <70: HARD FAIL
+
+Auditor: Claude (Haiku 4.5)
+Date: 2026-03-07
+Status: BOTH JOBS HARD FAIL. R6 iteration recommended.
+
+================================================================================

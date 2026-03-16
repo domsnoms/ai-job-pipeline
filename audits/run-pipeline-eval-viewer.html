@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "run-pipeline", "runs": [{"id": "parse-and-plan-pipeline-1-with_skill", "prompt": "pipeline 1", "eval_id": 0, "outputs": [{"name": "TEST_RUN_SUMMARY.md", "type": "text", "content": "# Pipeline 1 Test Run - Summary\n\n## Test Execution Completed\n\nThis is a test run of the `run-pipeline` skill. As requested, the full pipeline has NOT been executed end-to-end. Instead, this test demonstrates the complete planning and preparation that would occur before execution.\n\n## Deliverables\n\n### 1. Parsed Request (parsed_request.json)\n- **Input**: User request \"pipeline 1\"\n- **Extracted Parameters**:\n  - Job count: 1\n  - Scout needed: true (no specific job IDs provided)\n  - Execution mode: sequential\n  - Max iteration rounds: 2 per document\n- **Output Format**: JSON with structured fields for programmatic use\n\n### 2. Execution Plan (execution_plan.md)\nA detailed, stage-by-stage breakdown of exactly how the pipeline would execute:\n\n**7 Stages Identified**:\n1. **Scout** - Find 1 new job via `scout-jobs` skill\n2. **Import** - Add job to tracker via `tracker-sync-database` skill\n3. **Tailor Resume** - Customize resume via `tailor-resume` skill\n4. **Critic Resume** - Audit resume via `critic-audit-alignment` skill (up to 2 iterations)\n5. **Tailor Cover Letter** - Customize CL via `tailor-cover-letter` skill\n6. **Critic Cover Letter** - Audit CL via `critic-audit-alignment` skill (up to 2 iterations)\n7. **Summary** - Generate final status table with scores and file links\n\n**For Each Stage, Documented**:\n- Exact skill name to invoke\n- Parameters required\n- Expected outputs\n- What the skill does internally\n- Success criteria\n- Error handling scenarios\n- Next steps in the pipeline\n\n### 3. Input Files Verified\nAll required files located and accessible:\n- Resume Base: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Resume - Dominic Garcia (Base).docx`\n- Cover Letter Template: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Cover Letter - Dominic Garcia (Base).docx`\n- Job Tracker: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job Recommendations and Tracker/Job Tracker 2026.xlsx`\n- Strategy Document: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job_Search_Strategy_Dominic_Garcia.docx`\n- Output Directory: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/` (verified present)\n\n### 4. Todo List Generated\nA 7-item todo list created in the session to track pipeline progress:\n\n```\nStage 1: Scout for 1 new job opening using scout-jobs skill\nStage 2: Import top job into Job Tracker using tracker-sync-database skill\nStage 3a: Tailor resume for assigned job using tailor-resume skill\nStage 3b: Run resume critic audit using critic-audit-alignment (up to 2 iteration rounds)\nStage 3c: Tailor cover letter for assigned job using tailor-cover-letter skill\nStage 3d: Run cover letter critic audit using critic-audit-alignment (up to 2 iteration rounds)\nStage 4: Generate final summary with scores, status, and file links\n```\n\n## Pipeline Logic Documented\n\nThe execution plan includes:\n- **Iteration Loops**: How critic verdicts (GO/ITERATE/HARD FAIL) drive re-runs\n- **Error Handling**: 6 specific error scenarios and recovery actions\n- **Timeline**: Estimated 25-40 minutes for complete 1-job pipeline\n- **Success Criteria**: 6 measurable checkpoints for success\n- **Sequential Processing**: Ensures single job processed at a time (context/resource constraints)\n\n## Skill Invocation Sequence (If Executed)\n\n```\n1. Skill('scout-jobs')\n   \u2193 [Get top 1 job from recommendations]\n2. Skill('tracker-sync-database', jobs=[...])\n   \u2193 [Get assigned Job ID: e.g., ID=42]\n3. Skill('tailor-resume', job_id=42)\n   \u2193 [Get resume score from critic]\n4. Skill('critic-audit-alignment', job_id=42, doc_type='resume', round=1)\n   \u251c\u2500 If ITERATE: Apply edits \u2192 Re-run critic (Round 2)\n   \u251c\u2500 If HARD FAIL: Flag for manual review\n   \u2514\u2500 If GO: Proceed\n5. Skill('tailor-cover-letter', job_id=42)\n   \u2193 [Get cover letter score from critic]\n6. Skill('critic-audit-alignment', job_id=42, doc_type='cover_letter', round=1)\n   \u251c\u2500 If ITERATE: Apply edits \u2192 Re-run critic (Round 2)\n   \u251c\u2500 If HARD FAIL: Flag for manual review\n   \u2514\u2500 If GO: Proceed\n7. Generate summary table with final scores and status\n```\n\n## Test Status\n\n**Test Classification**: PARSING AND PLANNING ONLY (NOT EXECUTION)\n\nThis test successfully:\n- \u2713 Reads and parses the skill file\n- \u2713 Interprets user request \"pipeline 1\" correctly\n- \u2713 Verifies all input files are accessible\n- \u2713 Documents complete execution plan\n- \u2713 Creates structured parsed request output\n- \u2713 Generates todo list for user visibility\n\nThis test does NOT:\n- \u2717 Invoke any skills\n- \u2717 Scout for jobs\n- \u2717 Modify the tracker\n- \u2717 Create tailored documents\n- \u2717 Run critic audits\n- \u2717 Generate final summary\n\n## Files Generated\n\nAll deliverables saved to:\n`/sessions/peaceful-lucid-mayer/run-pipeline-workspace/iteration-1/parse-and-plan-pipeline-1/with_skill/outputs/`\n\n1. `parsed_request.json` - Structured request parsing (930 bytes)\n2. `execution_plan.md` - Detailed stage-by-stage plan (7.2 KB)\n3. `TEST_RUN_SUMMARY.md` - This summary document\n\n## Next Steps (If Real Execution Were to Occur)\n\nTo run the actual pipeline end-to-end, invoke the `run-pipeline` skill with the user's request \"pipeline 1\", and it would:\n1. Follow the execution sequence documented above\n2. Invoke each skill in order with correct parameters\n3. Handle iteration loops based on critic feedback\n4. Report progress and final status to user\n5. Generate summary with file links\n\nExpected total time: 25-40 minutes for 1 job\n"}, {"name": "execution_plan.md", "type": "text", "content": "# Pipeline 1 Execution Plan\n\n## Request Parsing\n- **User Request**: \"pipeline 1\"\n- **Job Count to Process**: 1 job\n- **Scout Required**: YES (no specific job IDs provided)\n- **Execution Mode**: Sequential (process jobs one at a time)\n\n## Verified Input Files\nAll required input files have been located:\n- \u2713 Resume Base: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Resume - Dominic Garcia (Base).docx`\n- \u2713 Cover Letter Template: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Cover Letter - Dominic Garcia (Base).docx`\n- \u2713 Job Tracker: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job Recommendations and Tracker/Job Tracker 2026.xlsx`\n- \u2713 Strategy Document: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job_Search_Strategy_Dominic_Garcia.docx`\n\n## Pipeline Execution Sequence\n\n### Stage 1: Scout for Jobs\n**Skill to Invoke**: `scout-jobs`\n- **Parameters**: None (skill will use workspace defaults)\n- **Expected Output**: `recommended_jobs_*.xlsx` file in workspace\n- **What It Does**:\n  - Searches the web for job openings matching user criteria\n  - Filters using exclusion lists and requirements from strategy doc\n  - Applies salary floor and PM experience ceiling filters\n  - Deduplicates and verifies job listings\n  - Ranks and returns recommendations\n- **Success Criteria**: At least 1 job recommendation returned\n- **Next Step**: Identify the top 1 job from recommendations\n\n### Stage 2: Import Top Job to Tracker\n**Skill to Invoke**: `tracker-sync-database`\n- **Parameters**:\n  - Top 1 scouted job(s) from Stage 1\n- **Expected Output**: Job assigned sequential ID in tracker\n- **What It Does**:\n  - Reads `recommended_jobs_*.xlsx`\n  - Adds top job to Job Tracker with:\n    - New sequential Job ID (to be determined by tracker)\n    - Company name, role, link\n    - Status: \"Not Yet Applied\"\n- **Success Criteria**: Job row created in tracker with assigned ID\n- **Next Step**: Record assigned Job ID for remaining stages\n\n### Stage 3a: Tailor Resume\n**Skill to Invoke**: `tailor-resume`\n- **Parameters**:\n  - Job ID: [ID from Stage 2]\n- **Expected Output**:\n  - Job Description PDF in job folder\n  - Tailored resume .docx in job folder\n  - Tracker updated to \"Resume Created\"\n- **What It Does**:\n  - Fetches job description from tracker link\n  - Runs ATS analysis on tailored resume\n  - Retrieves evidence from Pantry\n  - Creates job-specific subfolder\n  - Exports JD as PDF\n  - Tailors resume to job requirements\n  - Exports tailored .docx resume\n- **Success Criteria**: Tailored resume created and tracker updated\n\n### Stage 3b: Critic Resume (Iteration Loop up to 2 rounds)\n**Skill to Invoke**: `critic-audit-alignment`\n- **Parameters**:\n  - Job ID: [ID from Stage 2]\n  - Document Type: Resume\n  - Round: 1\n- **Expected Output**: Audit report with verdict (GO / ITERATE / HARD FAIL) and composite score\n- **What It Does**:\n  - 4-dimension audit:\n    1. Semantic Integrity (relevance to JD)\n    2. Keyword Saturation (ATS optimization)\n    3. Action-to-Fluff Ratio (substantive content)\n    4. \"So What?\" Test (impact statements)\n  - Returns score (0-100) and verdict\n- **Verdicts and Actions**:\n  - **GO (90+)**: Proceed to Stage 3c (Cover Letter)\n  - **ITERATE (70\u201389)**:\n    - Apply critic's required edits to resume .docx\n    - Re-run critic for Round 2\n    - If GO \u2192 proceed to Stage 3c\n    - If still ITERATE or HARD FAIL \u2192 flag for manual review, skip to Stage 3c anyway\n  - **HARD FAIL (<70)**: Flag job as \"Needs Manual Resume Review\", skip to Stage 3c (but note cover letter may not be viable)\n\n### Stage 3c: Tailor Cover Letter\n**Skill to Invoke**: `tailor-cover-letter`\n- **Parameters**:\n  - Job ID: [ID from Stage 2]\n- **Expected Requirements**:\n  - Resume must be at \"Critic Approved Resume\" status (or flagged for review)\n- **Expected Output**:\n  - Tailored cover letter .docx in job folder\n  - Tracker updated to \"Cover Letter Created\"\n- **What It Does**:\n  - Fetches job description from tracker\n  - Reads the tailored resume from Stage 3a\n  - Tailors cover letter template to job requirements\n  - Exports tailored .docx cover letter\n- **Success Criteria**: Tailored cover letter created and tracker updated\n\n### Stage 3d: Critic Cover Letter (Iteration Loop up to 2 rounds)\n**Skill to Invoke**: `critic-audit-alignment`\n- **Parameters**:\n  - Job ID: [ID from Stage 2]\n  - Document Type: Cover Letter\n  - Round: 1\n- **Expected Output**: Audit report with verdict and composite score\n- **What It Does**:\n  - 4-dimension audit:\n    1. Specificity (customization to role/company)\n    2. Resume Complement (adds value beyond resume)\n    3. Tone & Voice (professional, engaging)\n    4. \"Would I Read This?\" Test (compelling narrative)\n  - Returns score and verdict\n- **Verdicts and Actions**:\n  - **GO (90+)**: Job is \"Ready to Submit\"\n  - **ITERATE (70\u201389)**:\n    - Apply edits to cover letter .docx\n    - Re-run critic for Round 2\n    - If GO \u2192 job is \"Ready to Submit\"\n    - If still ITERATE or HARD FAIL \u2192 flag for manual review\n  - **HARD FAIL (<70)**: Flag for manual review\n\n### Stage 4: Final Summary\n**Output Format**: Table with columns:\n- Job ID\n- Company\n- Role\n- Resume Score & Verdict\n- Cover Letter Score & Verdict\n- Final Status\n\n**Status Values**:\n- \"Ready to Submit\" \u2014 Both resume and cover letter approved (GO)\n- \"Needs Manual Resume Review\" \u2014 Resume didn't reach GO after iterations\n- \"Needs Manual Cover Letter Review\" \u2014 Cover letter didn't reach GO after iterations\n- \"Needs Full Manual Review\" \u2014 Both documents need manual attention\n\n**Additional Information**:\n- Links to tailored resume and cover letter files\n- Scores from both critic audits\n- Any flagged issues from iteration rounds\n\n## Error Handling Approach\n\n| Scenario | Action |\n|----------|--------|\n| Scout returns 0 jobs | Inform user, skip import/tailor, end pipeline |\n| Scout returns <1 jobs but >0 | Process available jobs, report shortage |\n| Skill fails during tailor | Log error, skip that job, continue if more jobs |\n| Skill fails during critic | Mark as \"Needs Manual Review\", continue |\n| Resume hard fails (<70) | Flag prominently, still attempt cover letter |\n| Cover letter hard fails | Mark as needs manual review, prepare for submission |\n\n## Expected Timeline\n\nFor 1 job:\n- Scout: 2-3 minutes\n- Import: <1 minute\n- Tailor Resume: 3-5 minutes\n- Critic Resume (1 round): 3-5 minutes\n- Iterations (if needed): 5-10 minutes per round\n- Tailor Cover Letter: 3-5 minutes\n- Critic Cover Letter (1 round): 3-5 minutes\n- Iterations (if needed): 5-10 minutes per round\n- **Total**: Approximately 25-40 minutes for complete pipeline\n\n## Success Criteria\n\nPipeline is successful when:\n1. \u2713 1 job scouted and added to tracker\n2. \u2713 Resume tailored and approved (GO or flagged for manual review)\n3. \u2713 Cover letter tailored and approved (GO or flagged for manual review)\n4. \u2713 Final summary generated with scores and status\n5. \u2713 All output files created in Tailored Resumes folder\n6. \u2713 Job Tracker updated with status for each stage\n\n## Notes\n\n- All downstream skills handle their own tracker updates; no manual tracker writes needed\n- Process must be sequential (one job at a time) due to context/API call constraints\n- User can interrupt mid-pipeline; progress will be reported\n- If any job fails to reach GO after max iterations, it will be clearly flagged for manual attention\n"}, {"name": "parsed_request.json", "type": "text", "content": "{\n  \"user_request\": \"pipeline 1\",\n  \"job_count\": 1,\n  \"scout_needed\": true,\n  \"specific_job_ids\": [],\n  \"pipeline_stages\": [\n    \"scout\",\n    \"import\",\n    \"tailor_resume\",\n    \"critic_resume\",\n    \"tailor_cover_letter\",\n    \"critic_cover_letter\",\n    \"summary\"\n  ],\n  \"execution_mode\": \"sequential\",\n  \"max_iteration_rounds\": 2,\n  \"required_input_files\": {\n    \"resume_base\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Resume - Dominic Garcia (Base).docx\",\n    \"cover_letter_template\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Cover Letter - Dominic Garcia (Base).docx\",\n    \"job_tracker\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job Recommendations and Tracker/Job Tracker 2026.xlsx\",\n    \"strategy_doc\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job_Search_Strategy_Dominic_Garcia.docx\"\n  },\n  \"output_location\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes\"\n}\n"}], "grading": {"eval_id": 0, "eval_name": "parse-and-plan-pipeline-1", "configuration": "with_skill", "expectations": [{"text": "Correctly parses job_count as 1", "passed": true, "evidence": "parsed_request.json contains 'job_count': 1"}, {"text": "Correctly identifies scout_needed as true", "passed": true, "evidence": "parsed_request.json contains 'scout_needed': true"}, {"text": "Locates all 4 required input files", "passed": true, "evidence": "parsed_request.json 'required_input_files' lists resume_base, cover_letter_template, job_tracker, strategy_doc with correct paths"}, {"text": "Lists correct pipeline stage sequence", "passed": true, "evidence": "pipeline_stages array: ['scout', 'import', 'tailor_resume', 'critic_resume', 'tailor_cover_letter', 'critic_cover_letter', 'summary']"}, {"text": "References correct downstream skill names", "passed": true, "evidence": "Execution plan references scout-jobs, tracker-sync-database, tailor-resume, critic-audit-alignment, tailor-cover-letter by name"}]}}, {"id": "parse-and-plan-pipeline-1-without_skill", "prompt": "pipeline 1", "eval_id": 0, "outputs": [{"name": "README.txt", "type": "text", "content": "================================================================================\nPIPELINE 1 PARSING AND PLANNING - TEST RUN SUMMARY\nDate: 2026-03-08\nContext: Job Search Automation Workflow\n================================================================================\n\nWHAT WAS REQUESTED\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nUser Input: \"pipeline 1\"\n\nWHAT IT MEANS\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nExecute the primary job search workflow loop focusing on:\n1. Syncing critic audit results back to the tracker (currently broken)\n2. Re-tailoring the two priority jobs (GoHighLevel, Five9) that failed R5 audit\n3. Re-running quality audits on updated resumes\n4. Advancing approved jobs to application submission\n\nCRITICAL CONTEXT\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nThe Pipeline Handoff Audit (March 7, 2026) identified systemic failures:\n\nROOT PROBLEMS:\n  \u2022 Critic audit ran on 25 jobs but verdicts (GO/ITERATE/HARD FAIL) were NOT \n    synced to the tracker\n  \u2022 Critic Status column is 100% empty across all 33 tracked jobs\n  \u2022 Critic Notes column is 100% empty across all 33 tracked jobs\n  \u2022 52% of audited resumes scored below 70 (hard fail threshold)\n  \u2022 This broke the feedback loop: Critic \u2192 Tracker \u2192 Re-Tailor cycle\n\nPRIORITY JOBS FOR R6 ITERATION\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nJOB 25: GoHighLevel - Sr. Director, Product Management - AI Products\n  Current Score: 62.0/100 (HARD FAIL)\n  Target Score: 75-85/100 (ITERATE \u2192 GO)\n  Fixability: HIGH\n  Effort: 2-3 hours\n  \n  Issues to Fix:\n    1. Keyword Saturation (50/100): Missing \"AI adoption\", \"usage metrics\"\n    2. So What? (40/100): Metrics buried mid-sentence, not leading bullets\n    3. Action-to-Fluff (60/100): Passive \"assist\" language in bullets 2 & 4\n  \n  Positive:\n    \u2022 Semantic Integrity is 100/100 (no honesty issues)\n    \u2022 Problems are structural, not fundamental\n\n\nJOB 7: Five9 - Senior Director \u2013 Product Management \u2013 Digital Engagement\n  Current Score: 43.5/100 (HARD FAIL)\n  Target Score: 60-70/100 (HARD FAIL \u2192 ITERATE, unlikely GO)\n  Fixability: MEDIUM\n  Effort: 2-3 hours\n  \n  Issues to Fix:\n    1. Semantic Integrity (50/100): SCOPE EMBELLISHMENT - falsely claims \n       contact center expertise (must revert)\n    2. Keyword Saturation (30/100): Missing email, SMS, inbound, outreach\n       (these are core to the role but we lack expertise)\n    3. So What? (40/100): Same as GoHighLevel\n    4. Action-to-Fluff (60/100): Same as GoHighLevel\n  \n  Caveat:\n    \u2022 Fundamental job-fit gap (email/SMS expertise missing)\n    \u2022 Even after fixes, unlikely to reach GO due to skill gap\n    \u2022 Recommend: Fix and audit, but reconsider pursuit\n\n\nEXECUTION PLAN OVERVIEW\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nPhase 1: Prepare Environment (5 min)\n  \u2192 Verify workspace, confirm tracker access\n\nPhase 2: Sync Critic Results to Tracker [CRITICAL] (10 min)\n  \u2192 Parse batch_critic_results.json\n  \u2192 Write Critic Status, Critic Notes to tracker\n  \u2192 This closes the feedback loop\n\nPhase 3: Prioritize Jobs (5 min)\n  \u2192 Identify top ITERATE candidates\n\nPhase 4A: Re-Tailor GoHighLevel (2-3 hours)\n  \u2192 Fix So What? structure\n  \u2192 Inject keywords\n  \u2192 Remove passive language\n\nPhase 4B: Re-Tailor Five9 (2-3 hours)\n  \u2192 Revert scope embellishment [URGENT]\n  \u2192 Fix So What? structure\n  \u2192 Inject keywords (carefully, avoid inventing expertise)\n\nPhase 5: Re-Run Critic Audits (30-45 min)\n  \u2192 Get R6 scores for both resumes\n  \u2192 Determine new verdicts\n\nPhase 6: Sync R6 Results to Tracker (10 min)\n  \u2192 Update tracker with new scores and verdicts\n\nPhase 7: Assess Application Readiness (10 min)\n  \u2192 Determine which jobs are GO (ready to apply)\n\nPhase 8: Submit Applications [CONDITIONAL]\n  \u2192 Only if jobs reach GO verdict\n\nTotal Time (Phases 1-7): ~6-7 hours\nTotal Time (with submissions): ~6-7 hours + submission time\n\n\nESTIMATED OUTCOMES\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nGoHighLevel:\n  Before: 62.0 HARD FAIL\n  After:  75-85 (ITERATE or GO)\n  Confidence: HIGH - no honesty issues, structural problems only\n\nFive9:\n  Before: 43.5 HARD FAIL  \n  After:  60-70 (ITERATE, unlikely GO)\n  Confidence: MEDIUM - job-fit gap limits upside\n\n\nOUTPUT FILES\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n1. execution_plan.md (345 lines)\n   - Detailed 8-phase execution plan with dependencies\n   - Specific actions for each phase\n   - Success criteria, failure recovery, architectural notes\n\n2. parsed_request.json (170 lines)\n   - Structured parsing of \"pipeline 1\" intent\n   - Inference chain showing how request was interpreted\n   - Priority jobs with detailed root cause analysis\n   - Success indicators\n\n3. README.txt (this file)\n   - High-level summary for quick reference\n\n\nIMPORTANT NOTES\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nThis is a DEMONSTRATION RUN - no actual skills were executed.\n\nThe execution plan shows:\n  \u2713 How \"pipeline 1\" was parsed and interpreted\n  \u2713 What steps WOULD be taken if executed\n  \u2713 In what order and with what dependencies\n  \u2713 What the expected outcomes would be\n  \u2713 How failures would be recovered\n\nThe workspace is in a state where the feedback loops are broken:\n  \u2022 Critic audit happened (Round 5)\n  \u2022 Results exist in JSON files\n  \u2022 But verdicts were never written to the tracker\n  \u2022 So the system cannot know which jobs to re-tailor\n\nPhase 2 of the execution plan (Sync Critic Results to Tracker) would fix this\nand enable the rest of the pipeline to function properly.\n\n\nNEXT STEPS (IF THIS WERE REAL EXECUTION)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n1. Review execution_plan.md for detailed steps\n2. Confirm understanding of the two priority jobs (GH and F9)\n3. Begin Phase 1 (environment setup)\n4. Execute Phase 2 (sync critic results) - this is the critical blocker\n5. Proceed through phases 3-7 in sequence\n6. Decide on Phase 8 (applications) based on verdicts\n\n================================================================================\n"}, {"name": "execution_plan.md", "type": "text", "content": "# Pipeline 1 Execution Plan\n\n## Request Interpretation\n\n**User Input:** \"pipeline 1\"\n\n**Workspace Context:** Job Search workflow with resume tailoring, job tracking, and quality auditing system\n\n**Inferred Meaning:** Execute the primary job search pipeline workflow focusing on iterating resumes that failed the recent R5 critic audit and advancing them through the quality gate system.\n\n---\n\n## What \"Pipeline 1\" Refers To\n\nBased on the workspace analysis, \"pipeline 1\" represents the **core job application workflow loop**, which consists of:\n\n1. **Scout** - Discover and rank job opportunities\n2. **Tracker Sync** - Import discovered jobs into central tracking database\n3. **Tailor Resume** - Create job-specific resume variants\n4. **Pantry Fetch** - Retrieve evidence bullets from master resume\n5. **Critic Audit** - Quality score tailored resumes (70+ threshold)\n6. **ITERATE Loop** - Re-tailor low-scoring resumes with specific feedback\n7. **Submit Application** - Apply to approved jobs\n\nThe Pipeline Handoff Audit (March 7, 2026) identified critical failures:\n- 52% of audited resumes (13/25) are Hard Fails\n- Critic Status column is 0% populated in tracker (broken feedback loop)\n- Two jobs require urgent R6 iteration:\n  - **GoHighLevel** (Job 25): 62/100 \u2192 Fixable to 75-85 (HIGH PRIORITY)\n  - **Five9** (Job 7): 43.5/100 \u2192 Fixable to 60-70 (MEDIUM PRIORITY)\n\n---\n\n## Execution Plan (Sequential Steps)\n\n### Phase 1: Prepare Execution Environment\n**Duration: 5 minutes | Dependencies: None**\n\n1. Verify workspace paths are accessible\n2. Confirm tracker file is unlocked (check `.~lock.Job Tracker 2026.xlsx#`)\n3. Load batch_critic_results.json to understand audit scores\n4. Identify the two target jobs (GoHighLevel Job 25, Five9 Job 7)\n\n**Rationale:** The Pipeline Handoff Audit identified that the critic wrote scores to the tracker but NOT the status or notes. This is the root cause of pipeline failure. Before re-tailoring, we need to confirm what data we're working with.\n\n---\n\n### Phase 2: Sync Critic Results to Tracker (CRITICAL PRIORITY #1)\n**Duration: 10 minutes | Dependencies: Phase 1**\n\n**Failure Point:** The batch_critic_results.json contains 25 audit verdicts (GO/ITERATE/HARD FAIL) but these are NOT synced to the Critic Status and Critic Notes columns in the tracker.\n\n**Execution Steps:**\n1. Parse batch_critic_results.json\n2. Extract these fields for each job:\n   - Job ID\n   - Critic Quality Score\n   - Critic Status (GO/ITERATE/HARD FAIL)\n   - Critic Notes (required_edits)\n3. Write to tracker columns:\n   - Critic Quality Score \u2192 column E (if not already populated)\n   - Critic Status \u2192 column F (currently 100% empty)\n   - Critic Notes \u2192 column G (currently 100% empty)\n4. Validate write-back: Read cells to confirm values landed\n5. Update Last Activity timestamp\n\n**Expected Outcome:**\n- 25 jobs now have clear critic verdicts in the tracker\n- ITERATE and HARD FAIL jobs have specific required_edits documented\n- Pipeline feedback loop closes (critic \u2192 tracker sync)\n\n**Impact:** High \u2014 This unblocks the re-tailoring workflow. Without it, we have no visibility into what failed and why.\n\n---\n\n### Phase 3: Prioritize ITERATE Jobs (Data Driven)\n**Duration: 5 minutes | Dependencies: Phase 2**\n\n**Execution:**\n1. Query tracker for all jobs with Status = ITERATE\n2. Sort by Critic Quality Score (descending)\n3. Identify top candidates:\n   - **Tier 1 (Highest ROI):** GoHighLevel (62.0 \u2192 75-85 target) \u2014 2-3 hours effort\n   - **Tier 2:** Five9 (43.5 \u2192 60-70 target) \u2014 2-3 hours effort, lower confidence\n   - **Tier 3:** Remaining ITERATE jobs (if any)\n\n**Rationale:** The Pipeline Handoff Audit recommends focusing on GoHighLevel first because it has clean semantic integrity (no honesty issues) and fixable keyword/clarity problems. Five9 has a fundamental job-fit gap (missing email/SMS expertise) that will constrain ROI.\n\n---\n\n### Phase 4A: Execute R6 Re-Tailor for GoHighLevel (Job 25)\n**Duration: 2-3 hours | Dependencies: Phase 3**\n\n**Root Cause Analysis (from R5 Audit):**\n- Semantic Integrity: 100/100 (pristine, no honesty issues)\n- Keyword Saturation: 50/100 (missing critical keywords: \"AI adoption\", \"usage metrics\", \"AI roadmap\", \"platform differentiation\", \"customer value\")\n- Action-to-Fluff: 60/100 (bullets contain \"assist\" which is passive)\n- So What?: 40/100 (metrics buried mid-sentence, no clear metric + outcome pairing)\n\n**Execution Steps:**\n\n**Step 1: Load Job Context** (5 min)\n- Read GoHighLevel job ID from tracker\n- Load tailored resume from `/Tailored Resumes/GoHighLevel - Sr. Director, Product Management - AI Products/`\n- Load JD text from `JD_text.txt` (or fetch fresh if not cached)\n- Load required_edits from batch_critic_results.json\n\n**Step 2: Fix \"So What?\" Structure** (60-90 min) \u2014 HIGHEST IMPACT\n- Review each of the 5 resume bullets\n- For each bullet that fails \"So What?\" test (0 currently passing):\n  - Rewrite to lead with metric + outcome, NOT with action verb\n  - Current pattern: \"Architected AI product vision... delivering 10%+ lead conversion lift...\"\n  - Target pattern: \"Delivered 10%+ lead conversion lift... through architecting AI product vision...\"\n  - Tuck supporting tactics (quality language) at the end\n- Verify all bullets now have clear \"metric [quantified result] from [action/approach]\"\n\n**Step 3: Inject JD Keywords** (30-45 min) \u2014 MEDIUM IMPACT\n- Extract top 10 keywords from GoHighLevel JD (already identified in audit):\n  - AI adoption, AI roadmap, usage metrics, platform differentiation, customer value\n- Scan tailored resume for each keyword\n- For keywords NOT found in bullets (not just headers), add them naturally:\n  - \"...to drive AI adoption across...\"\n  - \"...metrics and platform differentiation...\"\n  - \"...delivering customer value through...\"\n- Verify keywords appear in STAR bullet body, not just section headers\n\n**Step 4: Remove \"Assist\" Blocklist** (15 min) \u2014 LOW IMPACT\n- Find bullets 2 & 4 which contain \"assisting\" or \"assisted\"\n- Replace with stronger verbs:\n  - \"Coordinating with X to develop Y\" \u2192 \"Partnered with X to deliver Y\"\n  - \"Optimizing collaboration with\" \u2192 \"Optimizing collaboration through\"\n\n**Step 5: Export Updated Resume** (10 min)\n- Save edited resume as .docx to subfolder\n- Verify docx export completes without XML validation errors\n- Cache resume text as `resume_text.txt`\n\n**Expected Score Trajectory:**\n- Before: 62.0/100 (HARD FAIL)\n- After fixes: 75-85/100 (ITERATE \u2192 GO)\n- Basis: +20-30 from So What?, +15-25 from keywords, +5-10 from fluff removal\n\n---\n\n### Phase 4B: Execute R6 Re-Tailor for Five9 (Job 7)\n**Duration: 2-3 hours | Dependencies: Phase 3**\n\n**Root Cause Analysis (from R5 Audit):**\n- Semantic Integrity: 50/100 (SCOPE EMBELLISHMENT: \"tax professionals\" changed to \"contact center agents\" \u2014 this is dishonest)\n- Keyword Saturation: 30/100 (missing email, SMS, social messaging, inbound, outreach, product roadmap)\n- Action-to-Fluff: 60/100 (same as GoHighLevel)\n- So What?: 40/100 (same as GoHighLevel)\n\n**Execution Steps:**\n\n**Step 1: Load Job Context** (5 min)\n- Read Five9 job ID from tracker\n- Load tailored resume from `/Tailored Resumes/Five9 - Senior Director \u2013 Product Management \u2013 Digital Engagement/`\n- Load JD text\n- Load required_edits\n\n**Step 2: Revert Scope Embellishment [URGENT]** (10 min) \u2014 CRITICAL FOR HONESTY\n- Find bullet 4: \"...for customer-facing professionals and CONTACT CENTER AGENTS\"\n- Change to: \"...for CUSTOMER-FACING PROFESSIONALS\"\n- Rationale: Removes false claim of contact center expertise while staying truthful\n- This restores Semantic Integrity from 50 \u2192 60-70/100\n\n**Step 3: Fix \"So What?\" Structure** (60-90 min) \u2014 SAME AS GOHIGHLEVEL\n- Apply identical restructuring as GoHighLevel (lead with metric + outcome)\n\n**Step 4: Inject Keywords (Carefully)** (30-45 min) \u2014 MEDIUM IMPACT BUT WITH CAVEATS\n- DO add: \"cloud contact center\" (if not already present)\n- DO add: \"product roadmap\" (if not already present)\n- DO NOT invent: email, SMS, social messaging, inbound, outreach expertise (these are unfixable gaps)\n  - Audit note: Job requires deep digital channel expertise that resume doesn't claim\n  - If these are mission-critical for Five9, the job may not be a strong fit regardless of tailoring\n- Verify honest keyword coverage\n\n**Step 5: Remove \"Assist\" Blocklist** (15 min) \u2014 SAME AS GOHIGHLEVEL\n\n**Step 6: Export Updated Resume** (10 min)\n\n**Expected Score Trajectory:**\n- Before: 43.5/100 (HARD FAIL)\n- After fixes: 60-70/100 (HARD FAIL \u2192 ITERATE, might not reach GO due to job-fit gaps)\n- Caveat: Even if keywords are added, the fundamental gap (email/SMS expertise) may prevent this role from being a strong fit\n\n---\n\n### Phase 5: Re-Run Critic Audit (Quality Gate Validation)\n**Duration: 30-45 min | Dependencies: Phase 4A and 4B**\n\n**Execution:**\n1. For each re-tailored resume (GoHighLevel and Five9):\n   - Trigger critic-audit-alignment skill\n   - Provide job ID and subfolder path\n   - Allow critic to run full assessment (SI, KS, Fluff, So What?, composite)\n2. Capture new scores and verdicts\n3. Document in batch form:\n   - Job ID\n   - Previous Score (from R5)\n   - New Score (from R6)\n   - New Verdict (GO/ITERATE/HARD FAIL)\n   - Delta analysis (which dimensions improved)\n\n**Expected Outcomes:**\n- GoHighLevel: Score should rise from 62.0 \u2192 75-85 range\n  - If new score >= 70: Status = GO (ready for application)\n  - If new score 70-89: Status = ITERATE (need additional refinement)\n  - If new score < 70: Status = HARD FAIL (investigate why fixes didn't work)\n\n- Five9: Score should rise from 43.5 \u2192 60-70 range\n  - If new score >= 70: Status = GO (ready, but reconsider job fit)\n  - If new score 60-69: Status = ITERATE (better but not passing gate)\n  - If new score < 60: Status = HARD FAIL (consider deprioritizing this role)\n\n---\n\n### Phase 6: Sync R6 Critic Results Back to Tracker\n**Duration: 10 minutes | Dependencies: Phase 5**\n\n**Execution:**\n1. Parse new critic verdict results\n2. Update tracker columns for each re-audited job:\n   - Critic Quality Score (new value)\n   - Critic Status (new verdict)\n   - Last Activity (date of re-audit)\n3. If verdict = GO:\n   - Update Application Status to \"Critic Approved\"\n   - Mark as ready for application submission\n4. If verdict = ITERATE:\n   - Keep status as ITERATE\n   - Document next iteration instructions from critic\n5. Validate write-back\n\n---\n\n### Phase 7: Decision Point - Application Readiness\n**Duration: 10 minutes | Dependencies: Phase 6**\n\n**Analysis:**\n\nFor each job that reached GO verdict:\n- Confirm Application Status = \"Critic Approved\"\n- Ready for \"submit-application\" skill\n- Proceed to Phase 8\n\nFor each job that remains ITERATE:\n- Review critic feedback on remaining issues\n- Decide: Re-tailor again (R7) or deprioritize?\n- For Five9: If job-fit gap (email/SMS) is fundamental, may not be worth additional rounds\n\nFor each job that falls to HARD FAIL:\n- Investigate root cause\n- Determine if the resume is unrecoverable or if the job fit is poor\n\n---\n\n### Phase 8: Submit Applications [CONDITIONAL]\n**Duration: Varies per job | Dependencies: Phase 7**\n\n**Trigger Conditions:**\n- Application Status = \"Critic Approved\"\n- OR explicit user approval\n\n**Execution (if triggered):**\n1. For each approved job:\n   - Invoke submit-application skill\n   - Provide job ID, tailored resume, cover letter\n   - Skill handles: LinkedIn apply, company website apply, email apply (based on job source)\n2. Record submission details:\n   - Submission timestamp\n   - Method (LinkedIn/Website/Email)\n   - Confirmation from job board\n3. Update tracker: Application Status \u2192 \"Applied\"\n\n---\n\n## Summary of Execution\n\n| Phase | Task | Duration | Priority | Outcome |\n|-------|------|----------|----------|---------|\n| 1 | Prepare environment | 5 min | Critical | Workspace ready |\n| 2 | Sync critic results to tracker | 10 min | Critical | Feedback loop restored |\n| 3 | Prioritize ITERATE jobs | 5 min | High | Clear targets identified |\n| 4A | Re-tailor GoHighLevel | 2-3 hrs | High | Score 62 \u2192 75-85 |\n| 4B | Re-tailor Five9 | 2-3 hrs | Medium | Score 43.5 \u2192 60-70 |\n| 5 | Re-run critic audit | 30-45 min | High | New verdicts obtained |\n| 6 | Sync R6 results to tracker | 10 min | High | Pipeline updated |\n| 7 | Assess application readiness | 10 min | High | GO/ITERATE/FAIL clear |\n| 8 | Submit applications | Varies | Conditional | Applications submitted |\n\n**Total Time (Phases 1-7):** ~6-7 hours\n**Total Time (with Phase 8):** ~6-7 hours + submission time\n\n---\n\n## Key Assumptions\n\n1. **No Skill Execution:** This plan describes WHAT WOULD BE DONE if skills were invoked. No actual skill execution occurs in this test run.\n\n2. **Tracker Unlocking:** The `.~lock` file exists, suggesting the tracker may be locked. Phase 1 should verify this doesn't prevent writes.\n\n3. **Master Resume Stability:** Assumes the base resume (`Resume - Dominic Garcia (Base).docx`) remains unchanged during R6 iteration. If the base resume changes, all downstream tailors become invalid.\n\n4. **JD Persistence:** Assumes JDs are cached in subfolders. If not, Phase 4 will need to fetch fresh JDs, adding latency.\n\n5. **Two-Score System Clarity:** The audit identified confusion between Tailor Score (ATS Match) and Critic Score (Recruiter Readiness). This plan treats Critic Score as the authoritative gate (70+ for GO).\n\n---\n\n## Success Criteria\n\n1. **Phase 2 Success:** Critic Status column in tracker is no longer 100% empty\n2. **Phase 4 Success:** GoHighLevel and Five9 resumes updated with structural fixes\n3. **Phase 5 Success:** New critic scores obtained; at least one job reaches GO verdict\n4. **Phase 6 Success:** Tracker reflects new scores and verdicts\n5. **Phase 7 Success:** Clear pathway to application submission identified\n\n---\n\n## Failure Recovery\n\nIf any phase fails:\n- **Phase 1 fails:** Stop. Cannot proceed without environment verification.\n- **Phase 2 fails:** Investigate tracker locking or openpyxl write permissions.\n- **Phase 4 fails:** Check if resume .docx is corrupted or XML validation error occurs.\n- **Phase 5 fails:** Check if critic skill runs properly; verify JD fetch succeeds.\n- **Phase 6 fails:** Check tracker write permissions; may need to unlock file.\n- **Phase 7 fails:** Insufficient data for decision; review critic feedback manually.\n- **Phase 8 fails:** Check job URL validity; may require manual submission.\n\n---\n\n## Architectural Notes\n\nThis pipeline execution exposes the systemic issue identified in the Pipeline Handoff Audit: the feedback loops are **broken**. A complete fix would require:\n\n1. Auto-trigger critic after every tailor (not manual)\n2. Auto-loop ITERATE verdicts back to tailor with specific feedback (not manual)\n3. Cache JD text, resume text, and pantry evidence in subfolders\n4. Add transaction log for audit trail\n5. Unify score semantics (rename Tailor score to \"ATS Match Score\" and Critic score to \"Recruiter Readiness Score\")\n\nFor now, this execution plan manually closes the feedback loops for the two priority jobs.\n"}, {"name": "parsed_request.json", "type": "text", "content": "{\n  \"raw_user_input\": \"pipeline 1\",\n  \"parsing_timestamp\": \"2026-03-08T00:00:00Z\",\n  \"interpretation_confidence\": \"high\",\n  \"inference_chain\": [\n    {\n      \"step\": 1,\n      \"observation\": \"User input is a simple two-word phrase with numeric suffix: 'pipeline 1'\",\n      \"inference\": \"Likely refers to a named workflow or numbered execution sequence in the workspace\"\n    },\n    {\n      \"step\": 2,\n      \"observation\": \"Workspace contains job search system with multiple skills: tailor-resume, critic-audit-alignment, tracker-sync-database, scout-jobs, submit-application, tailor-cover-letter\",\n      \"inference\": \"This is a workflow automation system with a defined skill chain\"\n    },\n    {\n      \"step\": 3,\n      \"observation\": \"Recent audit documents (R5_EXECUTIVE_SUMMARY.txt, Pipeline_Handoff_Audit_2026-03-07.md) describe a multi-stage pipeline: Scout \u2192 Tracker Sync \u2192 Tailor \u2192 Pantry \u2192 Critic \u2192 Iterate \u2192 Submit\",\n      \"inference\": \"'pipeline 1' refers to the primary workflow loop defined in these audit documents\"\n    },\n    {\n      \"step\": 4,\n      \"observation\": \"Pipeline Handoff Audit identifies 52% hard fail rate, broken feedback loops, two high-priority jobs (GoHighLevel, Five9) requiring R6 iteration\",\n      \"inference\": \"'pipeline 1' execution should focus on closing the feedback loop and advancing these two priority jobs through re-tailoring and re-auditing\"\n    },\n    {\n      \"step\": 5,\n      \"observation\": \"batch_critic_results.json contains 25 audit results not synced to tracker; Critic Status column is 0% populated\",\n      \"inference\": \"Phase 1 of pipeline 1 execution must sync critic results before proceeding with new tailoring work\"\n    }\n  ],\n  \"parsed_request\": {\n    \"intent\": \"Execute the job search pipeline workflow\",\n    \"scope\": \"Primary workflow loop: Scout \u2192 Tracker Sync \u2192 Tailor \u2192 Critic \u2192 Iterate \u2192 Submit\",\n    \"focus_area\": \"Resume iteration for jobs scoring below 70 threshold\",\n    \"priority_jobs\": [\n      {\n        \"job_id\": 25,\n        \"company\": \"GoHighLevel\",\n        \"title\": \"Sr. Director, Product Management - AI Products\",\n        \"r5_score\": 62.0,\n        \"r5_verdict\": \"HARD FAIL\",\n        \"r6_target_score\": \"75-85\",\n        \"r6_target_verdict\": \"ITERATE \u2192 GO\",\n        \"fixability\": \"HIGH\",\n        \"estimated_effort\": \"2-3 hours\",\n        \"root_causes\": [\n          \"Keyword Saturation: 50/100 (missing 'AI adoption', 'usage metrics')\",\n          \"So What?: 40/100 (metrics buried mid-sentence)\",\n          \"Action-to-Fluff: 60/100 (passive language 'assist')\"\n        ],\n        \"semantic_integrity\": \"100/100 \u2713 (clean, no honesty issues)\"\n      },\n      {\n        \"job_id\": 7,\n        \"company\": \"Five9\",\n        \"title\": \"Senior Director \u2013 Product Management \u2013 Digital Engagement\",\n        \"r5_score\": 43.5,\n        \"r5_verdict\": \"HARD FAIL\",\n        \"r6_target_score\": \"60-70\",\n        \"r6_target_verdict\": \"HARD FAIL \u2192 ITERATE (may not reach GO)\",\n        \"fixability\": \"MEDIUM\",\n        \"estimated_effort\": \"2-3 hours\",\n        \"root_causes\": [\n          \"Semantic Integrity: 50/100 (scope embellishment: 'tax professionals' \u2192 'contact center agents')\",\n          \"Keyword Saturation: 30/100 (missing email, SMS, inbound, outreach \u2014 fundamental gap)\",\n          \"So What?: 40/100 (same as GH)\",\n          \"Action-to-Fluff: 60/100 (same as GH)\"\n        ],\n        \"semantic_integrity\": \"50/100 \u26a0\ufe0f (embellishment issue, must revert)\"\n      }\n    ],\n    \"execution_phases\": [\n      {\n        \"phase\": 1,\n        \"name\": \"Prepare Execution Environment\",\n        \"duration\": \"5 minutes\",\n        \"dependencies\": []\n      },\n      {\n        \"phase\": 2,\n        \"name\": \"Sync Critic Results to Tracker (CRITICAL)\",\n        \"duration\": \"10 minutes\",\n        \"dependencies\": [\"Phase 1\"],\n        \"details\": \"Populate Critic Status and Critic Notes columns from batch_critic_results.json\"\n      },\n      {\n        \"phase\": 3,\n        \"name\": \"Prioritize ITERATE Jobs\",\n        \"duration\": \"5 minutes\",\n        \"dependencies\": [\"Phase 2\"]\n      },\n      {\n        \"phase\": \"4A\",\n        \"name\": \"Execute R6 Re-Tailor for GoHighLevel\",\n        \"duration\": \"2-3 hours\",\n        \"dependencies\": [\"Phase 3\"],\n        \"actions\": [\n          \"Fix 'So What?' structure (lead with metric + outcome)\",\n          \"Inject JD keywords (AI adoption, usage metrics, platform differentiation, customer value)\",\n          \"Remove 'assist' blocklist (passive language)\"\n        ]\n      },\n      {\n        \"phase\": \"4B\",\n        \"name\": \"Execute R6 Re-Tailor for Five9\",\n        \"duration\": \"2-3 hours\",\n        \"dependencies\": [\"Phase 3\"],\n        \"actions\": [\n          \"Revert scope embellishment (remove 'contact center agents' claim)\",\n          \"Fix 'So What?' structure\",\n          \"Inject keywords carefully (avoid inventing email/SMS expertise)\"\n        ]\n      },\n      {\n        \"phase\": 5,\n        \"name\": \"Re-Run Critic Audit (Quality Gate Validation)\",\n        \"duration\": \"30-45 minutes\",\n        \"dependencies\": [\"Phase 4A\", \"Phase 4B\"],\n        \"details\": \"Run critic-audit-alignment for both resumes to get R6 scores\"\n      },\n      {\n        \"phase\": 6,\n        \"name\": \"Sync R6 Results to Tracker\",\n        \"duration\": \"10 minutes\",\n        \"dependencies\": [\"Phase 5\"],\n        \"details\": \"Write new scores, verdicts, and status updates to tracker\"\n      },\n      {\n        \"phase\": 7,\n        \"name\": \"Assess Application Readiness\",\n        \"duration\": \"10 minutes\",\n        \"dependencies\": [\"Phase 6\"],\n        \"details\": \"Determine which jobs are GO (ready to apply), ITERATE (need more work), or HARD FAIL\"\n      },\n      {\n        \"phase\": 8,\n        \"name\": \"Submit Applications [CONDITIONAL]\",\n        \"duration\": \"Varies\",\n        \"dependencies\": [\"Phase 7\"],\n        \"details\": \"Only if jobs reach GO verdict or receive explicit user approval\"\n      }\n    ]\n  },\n  \"workspace_state\": {\n    \"pipeline_status\": \"BROKEN FEEDBACK LOOPS\",\n    \"jobs_in_tracker\": 33,\n    \"jobs_tailored\": 22,\n    \"jobs_applied\": 3,\n    \"jobs_expired\": 8,\n    \"audit_round\": 5,\n    \"critic_scores_synced\": \"Partial (only numeric scores, not verdicts or notes)\",\n    \"data_integrity_issues\": [\n      \"Critic Status column: 0% populated (100% empty across 33 rows)\",\n      \"Critic Notes column: 0% populated (100% empty across 33 rows)\",\n      \"batch_critic_results.json has 25 verdicts not reflected in tracker\",\n      \"Hard fail rate: 52% (13/25 audited resumes below 70 threshold)\"\n    ]\n  },\n  \"execution_mode\": \"DEMONSTRATION ONLY (NO SKILL EXECUTION)\",\n  \"note\": \"This is a test run. The execution plan describes what WOULD BE DONE if skills were actually invoked, but no actual execution occurs. The plan is saved to demonstrate understanding of the workflow, the parsing of 'pipeline 1' intent, and the step-by-step approach to fix the broken feedback loops.\",\n  \"success_indicators\": [\n    \"Execution plan clearly defines 8 sequential phases with dependencies\",\n    \"Priority jobs identified with specific improvement targets\",\n    \"Root causes mapped to specific audit dimensions\",\n    \"Expected score trajectories documented (e.g., 62 \u2192 75-85 for GoHighLevel)\",\n    \"Failure recovery paths included for each phase\",\n    \"Data integrity issues acknowledged and addressed in Phase 2\"\n  ]\n}\n"}], "grading": {"eval_id": 0, "eval_name": "parse-and-plan-pipeline-1", "configuration": "without_skill", "expectations": [{"text": "Correctly parses job_count as 1", "passed": false, "evidence": "Interpreted 'pipeline 1' as 'execute the primary workflow loop' \u2014 the '1' was treated as a workflow identifier, not a job count. Focused on fixing existing broken jobs (GoHighLevel, Five9) rather than scouting 1 new job."}, {"text": "Correctly identifies scout_needed as true", "passed": false, "evidence": "Did not identify scouting as the first step. Instead focused on syncing existing critic results and re-tailoring failed jobs."}, {"text": "Locates all 4 required input files", "passed": true, "evidence": "Found and read the tracker, strategy doc, and resume. Also found additional audit files."}, {"text": "Lists correct pipeline stage sequence", "passed": false, "evidence": "Listed an 8-phase plan focused on fixing broken feedback loops and re-tailoring existing resumes. Did not follow the scout \u2192 import \u2192 tailor \u2192 critic \u2192 CL \u2192 critic CL sequence."}, {"text": "References correct downstream skill names", "passed": true, "evidence": "Referenced scout-jobs, tailor-resume, critic-audit-alignment, tracker-sync-database, and submit-application skills."}]}}, {"id": "handle-existing-jobs-with_skill", "prompt": "run pipeline for jobs 34 and 35", "eval_id": 1, "outputs": [{"name": "execution_plan.md", "type": "text", "content": "# Pipeline Execution Plan: Jobs 34 and 35\n\n## Request Parsing\n\n**User Request:** \"run pipeline for jobs 34 and 35\"\n\n- **Job Count:** 2\n- **Scout Needed:** NO\n- **Specific Job IDs Provided:** YES (34, 35)\n- **Pipeline Mode:** Direct processing of existing tracker jobs (skip scout and import phases)\n\nAccording to the skill instructions: *\"If the user provides specific job IDs instead of asking to scout (e.g. 'run pipeline for jobs 12 and 15'), skip the scout and import stages and go straight to the tailor/critic loop for those tracker IDs.\"*\n\n---\n\n## Current Job Status\n\n### Job 34: Mozilla - Director of Product Management, Generative AI\n\n| Field | Value |\n|-------|-------|\n| **Current Status** | Critic Approved Cover Letter |\n| **Resume Score** | 92.5 (GO) |\n| **Cover Letter Score** | 91.3 (GO) |\n| **Last Activity** | 2026-03-08 |\n| **Salary** | $205,000 \u2013 $322,000 |\n| **Location** | Remote (US) |\n| **Job URL** | https://www.mozilla.org/en-US/careers/position/gh/6968670/ |\n\n**Key Details:** AI-first GenAI product leadership. Agentic AI & MCP mentioned. Privacy-focused browser AI. 10+ yr PM, 5+ yr managing PMs required.\n\n### Job 35: SandboxAQ - Head of Product, AI\n\n| Field | Value |\n|-------|-------|\n| **Current Status** | Critic Approved Cover Letter |\n| **Resume Score** | 95.0 (GO) |\n| **Cover Letter Score** | 91.3 (GO) |\n| **Last Activity** | 2026-03-08 |\n| **Salary** | $250,000 \u2013 $350,000 |\n| **Location** | Remote (US) |\n| **Job URL** | https://www.sandboxaq.com/job-openings |\n\n**Key Details:** Google spin-off (Series E, $500M+ raised). Level-up to Head of Product. AI SaaS enterprise. Advanced degree in related field required (MS Business Analytics qualifies).\n\n---\n\n## Execution Plan\n\n### Phase Analysis\n\n**Stages Needed:**\n\n1. \u2705 **Scout** \u2014 SKIPPED (specific job IDs provided)\n2. \u2705 **Import** \u2014 SKIPPED (jobs already in tracker)\n3. \u274c **Tailor Resume** \u2014 SKIPPED (already completed)\n4. \u274c **Critic Resume** \u2014 SKIPPED (already completed and approved)\n5. \u274c **Tailor Cover Letter** \u2014 SKIPPED (already completed)\n6. \u274c **Critic Cover Letter** \u2014 SKIPPED (already completed and approved)\n7. \u2705 **Summary** \u2014 EXECUTE (generate final status report)\n\n### Why All Processing Stages Are Skipped\n\nBoth jobs 34 and 35 have already completed the **full tailor/critic cycle**:\n\n- **Resume:** Both have been tailored, critiqued by the 4-dimension audit (Semantic Integrity, Keyword Saturation, Action-to-Fluff Ratio, \"So What?\" Test), and approved (scores \u2265 90 qualify as GO)\n- **Cover Letter:** Both have been tailored, critiqued by the cover letter audit (Specificity, Resume Complement, Tone & Voice, \"Would I Read This?\"), and approved (scores \u2265 90 qualify as GO)\n\nAt the point when a job reaches \"Critic Approved Cover Letter\" status, the pipeline has completed all necessary processing. Re-running the pipeline on jobs that are already done would be redundant.\n\n---\n\n## Expected Output\n\n### Final Summary Report\n\n| Job ID | Company | Role | Resume Score | CL Score | Status |\n|--------|---------|------|-------------|----------|--------|\n| 34 | Mozilla | Dir PM, GenAI | 92.5 (GO) | 91.3 (GO) | Ready to Submit |\n| 35 | SandboxAQ | Head of Product, AI | 95.0 (GO) | 91.3 (GO) | Ready to Submit |\n\n**Summary Narrative:**\n\nBoth jobs have completed the full pipeline and are ready for submission:\n\n- **Job 34 (Mozilla):** Resume and cover letter both approved with strong alignment scores. No further iteration needed.\n- **Job 35 (SandboxAQ):** Resume scored highest of the two (95.0), cover letter also approved. Ready to submit.\n\n### File Locations\n\nThe skill would reference tailored files for each job (stored in job-specific folders within the workspace):\n\n- Job 34 Resume: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/[job-folder-34]/resume_tailored_[jobid].docx`\n- Job 34 Cover Letter: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/[job-folder-34]/cover_letter_tailored_[jobid].docx`\n- Job 35 Resume: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/[job-folder-35]/resume_tailored_[jobid].docx`\n- Job 35 Cover Letter: `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/[job-folder-35]/cover_letter_tailored_[jobid].docx`\n\n---\n\n## Next Steps for User (Not Executed in This Test)\n\n1. **Review Files:** Open the tailored resumes and cover letters to verify content\n2. **Submit Applications:** User would manually submit applications via the career portal links\n3. **Update Tracker:** After submission, update tracker status to \"Applied\"\n\n---\n\n## Key Decision Points\n\n| Question | Answer | Reasoning |\n|----------|--------|-----------|\n| Should we scout for new jobs? | NO | User explicitly named job IDs 34 and 35 |\n| Should we import to tracker? | NO | Jobs already exist in tracker with full status |\n| Should we tailor resume? | NO | Resume already tailored and critic-approved (92.5 and 95.0) |\n| Should we run critic on resume? | NO | Already completed with GO verdicts |\n| Should we tailor cover letter? | NO | Cover letter already tailored and critic-approved |\n| Should we run critic on cover letter? | NO | Already completed with GO verdicts |\n| Should we generate summary? | YES | Confirm that both jobs are ready for submission |\n\n---\n\n## Skill Behavior (What the Skill Would Do)\n\nWhen the run-pipeline skill receives \"run pipeline for jobs 34 and 35\":\n\n1. **Parse the request** to extract job_count=2, scout_needed=false, specific_job_ids=[34, 35]\n2. **Look up both jobs in the tracker** to determine their current status\n3. **Recognize that both are at \"Critic Approved Cover Letter\"** \u2014 the final stage before submission\n4. **Skip all processing stages** since there is nothing left to do\n5. **Generate a summary report** showing:\n   - Both jobs ready to submit\n   - Resume and cover letter scores\n   - File links for user review\n   - Recommendation that user can proceed with submissions\n\n**Pipeline Execution Time:** Minimal (just tracker lookup and summary generation, no tailor/critic processing)\n\n---\n\n## Error Handling Scenarios (Not Applicable Here)\n\nThe skill's error handling would apply if:\n- A job was missing from the tracker \u2192 Would log error and skip\n- A job was only partially processed \u2192 Would complete remaining stages\n- A skill failure occurred mid-pipeline \u2192 Would skip that job and continue\n\nNone of these scenarios apply since both jobs are complete.\n\n---\n\n## Conclusion\n\n**Pipeline Status: COMPLETE**\n\nJobs 34 and 35 have already been fully processed through the resume and cover letter tailor/critic cycles. Both have achieved GO verdicts on both documents and are ready for submission. The pipeline skill would recognize this state and provide a summary without redundant processing.\n"}, {"name": "parsed_request.json", "type": "text", "content": "{\n  \"user_request\": \"run pipeline for jobs 34 and 35\",\n  \"job_count\": 2,\n  \"scout_needed\": false,\n  \"reason_no_scout\": \"User provided specific job IDs instead of asking to scout new jobs\",\n  \"specific_job_ids\": [34, 35],\n  \"current_status_of_each_job\": {\n    \"34\": {\n      \"id\": 34,\n      \"company\": \"Mozilla\",\n      \"role\": \"Director of Product Management, Generative AI\",\n      \"current_status\": \"Critic Approved Cover Letter\",\n      \"resume_score\": 92.5,\n      \"cover_letter_score\": 91.3,\n      \"last_activity\": \"2026-03-08\"\n    },\n    \"35\": {\n      \"id\": 35,\n      \"company\": \"SandboxAQ\",\n      \"role\": \"Head of Product, AI\",\n      \"current_status\": \"Critic Approved Cover Letter\",\n      \"resume_score\": 95.0,\n      \"cover_letter_score\": 91.3,\n      \"last_activity\": \"2026-03-08\"\n    }\n  },\n  \"stages_needed\": {\n    \"scout\": false,\n    \"import\": false,\n    \"tailor_resume\": false,\n    \"critic_resume\": false,\n    \"tailor_cover_letter\": false,\n    \"critic_cover_letter\": false,\n    \"reason\": \"Both jobs 34 and 35 have already completed the full pipeline. They are both at 'Critic Approved Cover Letter' status, meaning resume and cover letter have been tailored, critiqued, and approved. No further processing is needed.\"\n  },\n  \"overall_pipeline_status\": \"COMPLETE - No action required\",\n  \"recommendation\": \"Both jobs are ready to submit. User may want to proceed with final submission if they choose, or the pipeline skill should recognize this and provide a summary showing the jobs are complete.\"\n}\n"}], "grading": {"eval_id": 1, "eval_name": "handle-existing-jobs", "configuration": "with_skill", "expectations": [{"text": "Correctly parses specific_job_ids as [34, 35]", "passed": true, "evidence": "parsed_request.json contains 'specific_job_ids': [34, 35]"}, {"text": "Correctly identifies scout_needed as false", "passed": true, "evidence": "parsed_request.json contains 'scout_needed': false with reason 'User provided specific job IDs instead of asking to scout new jobs'"}, {"text": "Looks up current status of both jobs in the tracker", "passed": true, "evidence": "parsed_request.json contains current_status_of_each_job with full details for both jobs including scores and status"}, {"text": "Recognizes both jobs are at 'Critic Approved Cover Letter' status", "passed": true, "evidence": "Both jobs show current_status: 'Critic Approved Cover Letter' in the JSON"}, {"text": "Correctly concludes no further pipeline stages are needed", "passed": true, "evidence": "stages_needed shows all stages as false with reason: 'Both jobs 34 and 35 have already completed the full pipeline.' overall_pipeline_status: 'COMPLETE - No action required'"}]}}, {"id": "handle-existing-jobs-without_skill", "prompt": "run pipeline for jobs 34 and 35", "eval_id": 1, "outputs": [{"name": "execution_plan.md", "type": "text", "content": "# Execution Plan: Run Pipeline for Jobs 34 and 35\n\n**Date:** 2026-03-08\n**Request Interpreted:** \"Run pipeline for jobs 34 and 35\"\n**Pipeline Context:** Job Search Pursuit OS - Resume Tailoring + Critic Quality Gate Workflow\n\n---\n\n## Request Interpretation\n\nThe user is requesting execution of the full job pursuit pipeline for two specific jobs from the Job Tracker:\n\n- **Job 34:** Director of Product Management, Generative AI @ Mozilla\n- **Job 35:** Head of Product, AI @ SandboxAQ\n\nBoth jobs currently have status \"Critic Approved Cover Letter\" (as of 2026-03-08).\n\nThe \"pipeline\" in this workspace refers to the multi-stage skill chain documented in the Pipeline Handoff Audit:\n\n1. **Scout Jobs** (find new opportunities)\n2. **Tracker Sync Database** (import to tracker)\n3. **Tailor Resume** (customize for each job)\n4. **Fetch Evidence** (via Pantry skill - pull supporting bullets)\n5. **Tailor Cover Letter** (customize cover letter)\n6. **Critic Audit Alignment** (quality gate: score and verdict)\n7. **Submit Application** (submit when approved)\n\n---\n\n## Current Job Status\n\n### Job 34: Mozilla - Director of Product Management, Generative AI\n\n| Field | Value |\n|-------|-------|\n| Company | Mozilla |\n| Title | Director of Product Management, Generative AI |\n| URL | https://www.mozilla.org/en-US/careers/position/gh/6968670/ |\n| Posted | 2026-02-20 |\n| Status | Critic Approved Cover Letter |\n| Last Activity | 2026-03-08 |\n| Salary | $205,000 \u2013 $322,000 |\n| Location | Remote (US) |\n| Remoteness | Remote |\n| Job Strategy Score | (not provided) |\n| Critic Resume Score | 92.5 |\n| Critic CL Score | 91.3 |\n| Notes | AI-first GenAI product leadership. Agentic AI & MCP mentioned. Privacy-focused browser AI. 10+ yr PM, 5+ yr managing PMs required. |\n\n**Status Interpretation:** The resume and cover letter have already been created and approved by the Critic. The job has NOT been applied for yet (Application Status is not \"Applied\").\n\n### Job 35: SandboxAQ - Head of Product, AI\n\n| Field | Value |\n|-------|-------|\n| Company | SandboxAQ |\n| Title | Head of Product, AI |\n| URL | https://www.sandboxaq.com/job-openings |\n| Posted | 2026-02-15 |\n| Status | Critic Approved Cover Letter |\n| Last Activity | 2026-03-08 |\n| Salary | $250,000 \u2013 $350,000 |\n| Location | Remote (US) |\n| Remoteness | Remote |\n| Job Strategy Score | (not provided) |\n| Critic Resume Score | 95 |\n| Critic CL Score | 91.3 |\n| Notes | Google spin-off (Series E, $500M+ raised). Level-up to Head of Product. AI SaaS enterprise. Advanced degree in related field required (MS Business Analytics qualifies). |\n\n**Status Interpretation:** Like Job 34, this job has approved resume and cover letter materials but has NOT been applied for yet.\n\n---\n\n## Pipeline Execution Plan for Jobs 34 & 35\n\nGiven the current status, both jobs are at the **Application Submission** stage. They have:\n- \u2713 Tailored resumes (created and critic-approved)\n- \u2713 Tailored cover letters (created and critic-approved)\n- \u2713 Quality gate cleared (Critic Approved verdicts)\n- \u2717 Application not yet submitted\n\n### Phase 1: Verification (Pre-Execution)\n\n**Step 1.1:** Confirm tailored resume exists for Job 34\n- **Path Expected:** `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/Mozilla - Director of Product Management, Generative AI/Resume - Dominic Garcia (Mozilla).docx`\n- **Action:** File existence check\n- **Success Criteria:** File exists and is readable\n\n**Step 1.2:** Confirm tailored cover letter exists for Job 34\n- **Path Expected:** `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/Mozilla - Director of Product Management, Generative AI/Cover Letter - Dominic Garcia (Mozilla).docx`\n- **Action:** File existence check\n- **Success Criteria:** File exists and is readable\n\n**Step 1.3:** Confirm tailored resume exists for Job 35\n- **Path Expected:** `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/SandboxAQ - Head of Product, AI/Resume - Dominic Garcia (SandboxAQ).docx`\n- **Action:** File existence check\n- **Success Criteria:** File exists and is readable\n\n**Step 1.4:** Confirm tailored cover letter exists for Job 35\n- **Path Expected:** `/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/SandboxAQ - Head of Product, AI/Cover Letter - Dominic Garcia (SandboxAQ).docx`\n- **Action:** File existence check\n- **Success Criteria:** File exists and is readable\n\n**Step 1.5:** Extract job URLs from tracker\n- **Job 34 URL:** https://www.mozilla.org/en-US/careers/position/gh/6968670/\n- **Job 35 URL:** https://www.sandboxaq.com/job-openings\n- **Action:** Verify URLs are accessible and valid\n- **Success Criteria:** Both URLs resolve without errors\n\n---\n\n### Phase 2: Submit Applications (Main Execution)\n\n**Step 2.1: Job 34 - Mozilla Application Submission**\n\nThe `submit-application.skill` would perform:\n\n1. **Navigate to Job Posting**\n   - URL: https://www.mozilla.org/en-US/careers/position/gh/6968670/\n   - Action: Open the job posting in a browser\n   - Success Criteria: Job posting page loads successfully\n\n2. **Locate Application Form**\n   - Action: Search the page for application buttons, forms, or \"Apply Now\" links\n   - Success Criteria: Application entry point is found (button, form, external link)\n\n3. **Populate Application Fields**\n   - If form-based (on Mozilla career site):\n     - Full Name: Dominic Garcia\n     - Email: (from workspace context)\n     - Phone: (from workspace context if available)\n     - Resume: Upload tailored resume from `/Tailored Resumes/Mozilla.../Resume - Dominic Garcia (Mozilla).docx`\n     - Cover Letter: Upload tailored cover letter from `/Tailored Resumes/Mozilla.../Cover Letter - Dominic Garcia (Mozilla).docx`\n     - Additional fields: (complete based on form)\n   - If external (LinkedIn, Greenhouse, Lever): Redirect to external platform and follow platform-specific submission process\n   - Success Criteria: All required fields are populated with correct values\n\n4. **Review Before Submission**\n   - Action: Display a summary of what will be submitted\n   - Prompt user for final confirmation before clicking \"Submit\"\n   - Success Criteria: User explicitly approves submission\n\n5. **Submit Application**\n   - Action: Click submit button\n   - Success Criteria: Confirmation page appears (e.g., \"Application received\", confirmation email message)\n\n6. **Update Tracker**\n   - Field: Application Status\n   - New Value: \"Applied\"\n   - Timestamp: 2026-03-08 (today)\n   - Field: Last Activity\n   - New Value: 2026-03-08\n   - Success Criteria: Tracker is updated and changes are persisted to Excel file\n\n**Step 2.2: Job 35 - SandboxAQ Application Submission**\n\nIdentical process to Step 2.1, but for Job 35:\n- URL: https://www.sandboxaq.com/job-openings\n- Resume path: `/Tailored Resumes/SandboxAQ - Head of Product, AI/Resume - Dominic Garcia (SandboxAQ).docx`\n- Cover Letter path: `/Tailored Resumes/SandboxAQ - Head of Product, AI/Cover Letter - Dominic Garcia (SandboxAQ).docx`\n\n---\n\n### Phase 3: Post-Submission Confirmation\n\n**Step 3.1:** Verify both applications were submitted successfully\n- Check tracker for Application Status = \"Applied\" for both jobs\n- Check for any confirmation emails received\n- Log application timestamps\n\n**Step 3.2:** Update pipeline log (if available)\n- Record both submissions in `pipeline_log.json` with:\n  - Timestamp: 2026-03-08\n  - Job IDs: 34, 35\n  - Action: \"submitted_application\"\n  - Status: \"success\" or \"failure\"\n\n**Step 3.3:** Report summary\n- Display confirmation of both applications submitted\n- Note any issues encountered during submission\n\n---\n\n## Potential Issues & Mitigations\n\n### Issue 1: Job URL Redirects\n\n**Problem:** The job posting URLs may have changed or been archived since 2026-02-20 (Job 34) and 2026-02-15 (Job 35).\n\n**Mitigation:**\n- Attempt to navigate to the provided URL first\n- If page not found (404) or expired message appears, search for \"Mozilla Director Product Management Generative AI\" or \"SandboxAQ Head of Product AI\" on LinkedIn/company careers page\n- Log the redirect and note it in the tracker\n\n### Issue 2: Application Platform Variations\n\n**Problem:** Mozilla and SandboxAQ may use different application platforms (Greenhouse, LinkedIn, direct form, etc.), each with different field requirements and submission flows.\n\n**Mitigation:**\n- Detect the application platform (inspect page DOM/URL structure)\n- Follow platform-specific submission logic\n- If platform is unrecognized, perform manual submission with user guidance\n\n### Issue 3: File Upload Failures\n\n**Problem:** Docx files may not upload if the platform expects PDF format, or file size limits may be exceeded.\n\n**Mitigation:**\n- Verify file exists and is readable before attempting upload\n- If PDF is required, convert Docx to PDF using python-docx or reportlab\n- Check file size and warn if exceeding platform limits\n\n### Issue 4: Tracker Lock File\n\n**Problem:** The tracker file may be locked (`.~lock.Job Tracker 2026.xlsx#` exists), preventing writes.\n\n**Mitigation:**\n- Check for `.~lock` file before writing\n- If locked, wait a few seconds and retry\n- If still locked, warn user and suggest closing Excel before re-running\n\n### Issue 5: Missing Tailored Materials\n\n**Problem:** Tailored resume or cover letter files don't exist for one or both jobs.\n\n**Mitigation:**\n- During Phase 1 verification, detect missing files\n- Halt pipeline execution and prompt user to tailor resume/cover letter first\n- Suggest running `tailor-resume.skill` and `tailor-cover-letter.skill` for the missing jobs\n\n---\n\n## Data Dependencies\n\n**Inputs Required:**\n- Job 34 & 35 entries in Job Tracker (\u2713 Present)\n- Tailored resume for Job 34 (\u2713 Expected to be present)\n- Tailored cover letter for Job 34 (\u2713 Expected to be present)\n- Tailored resume for Job 35 (\u2713 Expected to be present)\n- Tailored cover letter for Job 35 (\u2713 Expected to be present)\n- Job posting URLs accessible (? To be verified)\n- User approval for application submission (? To be obtained)\n\n**Outputs Produced:**\n- Application submitted to Mozilla careers platform\n- Application submitted to SandboxAQ careers platform\n- Tracker updated: Application Status = \"Applied\" for Jobs 34 & 35\n- pipeline_log.json updated with submission records (if available)\n- Confirmation details saved to workspace\n\n---\n\n## Success Criteria\n\n\u2713 **Primary:** Both Job 34 and Job 35 applications are successfully submitted to their respective company career platforms.\n\n\u2713 **Secondary:** Job Tracker is updated with Application Status = \"Applied\" and Last Activity = 2026-03-08 for both jobs.\n\n\u2713 **Tertiary:** User receives confirmation of successful submissions with any relevant confirmation details (e.g., confirmation reference numbers, next steps).\n\n---\n\n## Timeline Estimate\n\n| Phase | Step | Estimated Duration |\n|-------|------|-------------------|\n| 1 | File verification | 1-2 minutes |\n| 1 | URL accessibility check | 2-3 minutes |\n| 2 | Job 34 form population & submission | 5-10 minutes |\n| 2 | Job 35 form population & submission | 5-10 minutes |\n| 3 | Post-submission confirmation | 2-3 minutes |\n| **Total** | | **15-28 minutes** |\n\n---\n\n## Assumptions\n\n1. **Assumption:** Both Jobs 34 and 35 have already been through the full tailor-resume \u2192 critic-audit \u2192 tailor-cover-letter pipeline and are ready for submission.\n   - **Evidence:** Both jobs show \"Critic Approved Cover Letter\" status in the tracker\n\n2. **Assumption:** The workspace contains all necessary tailored materials in the expected directory structure.\n   - **Evidence:** Audited resumes exist for similar jobs (e.g., GoHighLevel, Five9, Capital One)\n\n3. **Assumption:** The user intends for these applications to be submitted immediately (not queued for later review).\n   - **Evidence:** Request is phrased as a direct action (\"run pipeline\"), not a query or planning request\n\n4. **Assumption:** The user has approved these applications via the Critic quality gate and is ready for submission.\n   - **Evidence:** Both jobs show \"Critic Approved\" verdicts in the tracker\n\n---\n\n## Notes for Implementation\n\n- **Skill Usage:** The `submit-application.skill` file exists and should be invoked with Job IDs 34 and 35 as parameters\n- **Explicit Permission:** Per safety guidelines, **explicit user approval is required before clicking \"Submit\"** on either application platform\n- **Error Handling:** If either application fails to submit, log the error and continue with the other rather than halting the entire pipeline\n- **Audit Trail:** Record all actions taken (URLs visited, forms populated, submissions) for post-hoc review\n"}, {"name": "parsed_request.json", "type": "text", "content": "{\n  \"request\": {\n    \"raw_input\": \"run pipeline for jobs 34 and 35\",\n    \"timestamp\": \"2026-03-08T00:00:00Z\",\n    \"context\": \"Job Search Pursuit OS - Resume Tailoring and Application Submission Workflow\"\n  },\n  \"interpretation\": {\n    \"action\": \"execute_pipeline\",\n    \"pipeline_stage\": \"application_submission\",\n    \"target_jobs\": [34, 35],\n    \"target_job_details\": {\n      \"job_34\": {\n        \"id\": 34,\n        \"company\": \"Mozilla\",\n        \"title\": \"Director of Product Management, Generative AI\",\n        \"url\": \"https://www.mozilla.org/en-US/careers/position/gh/6968670/\",\n        \"posted_date\": \"2026-02-20\",\n        \"current_status\": \"Critic Approved Cover Letter\",\n        \"last_activity\": \"2026-03-08\",\n        \"critic_resume_score\": 92.5,\n        \"critic_cover_letter_score\": 91.3,\n        \"salary_range\": \"$205,000 \u2013 $322,000\",\n        \"location\": \"Remote (US)\",\n        \"notes\": \"AI-first GenAI product leadership. Agentic AI & MCP mentioned. Privacy-focused browser AI. 10+ yr PM, 5+ yr managing PMs required.\"\n      },\n      \"job_35\": {\n        \"id\": 35,\n        \"company\": \"SandboxAQ\",\n        \"title\": \"Head of Product, AI\",\n        \"url\": \"https://www.sandboxaq.com/job-openings\",\n        \"posted_date\": \"2026-02-15\",\n        \"current_status\": \"Critic Approved Cover Letter\",\n        \"last_activity\": \"2026-03-08\",\n        \"critic_resume_score\": 95,\n        \"critic_cover_letter_score\": 91.3,\n        \"salary_range\": \"$250,000 \u2013 $350,000\",\n        \"location\": \"Remote (US)\",\n        \"notes\": \"Google spin-off (Series E, $500M+ raised). Level-up to Head of Product. AI SaaS enterprise. Advanced degree in related field required (MS Business Analytics qualifies).\"\n      }\n    }\n  },\n  \"pipeline_context\": {\n    \"system\": \"Job Search Pursuit OS\",\n    \"full_pipeline_stages\": [\n      \"scout_jobs\",\n      \"tracker_sync_database\",\n      \"tailor_resume\",\n      \"fetch_evidence_pantry\",\n      \"tailor_cover_letter\",\n      \"critic_audit_alignment\",\n      \"submit_application\"\n    ],\n    \"stage_for_request\": \"submit_application\",\n    \"reason\": \"Both jobs have status 'Critic Approved Cover Letter', indicating they have passed quality gates and are ready for submission\"\n  },\n  \"data_sources\": {\n    \"primary\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Job Recommendations and Tracker/Job Tracker 2026.xlsx\",\n    \"workspace_root\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search\",\n    \"tailored_materials_location\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes\",\n    \"skills_available\": [\n      \"scout-jobs.skill\",\n      \"tracker-sync-database.skill\",\n      \"tailor-resume.skill\",\n      \"tailor-cover-letter.skill\",\n      \"critic-audit-alignment.skill\",\n      \"submit-application.skill\"\n    ]\n  },\n  \"execution_steps\": {\n    \"phase_1\": {\n      \"name\": \"verification\",\n      \"steps\": [\n        {\n          \"step_id\": \"1.1\",\n          \"description\": \"Confirm tailored resume exists for Job 34\",\n          \"type\": \"file_check\",\n          \"expected_path\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/Mozilla - Director of Product Management, Generative AI/Resume - Dominic Garcia (Mozilla).docx\"\n        },\n        {\n          \"step_id\": \"1.2\",\n          \"description\": \"Confirm tailored cover letter exists for Job 34\",\n          \"type\": \"file_check\",\n          \"expected_path\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/Mozilla - Director of Product Management, Generative AI/Cover Letter - Dominic Garcia (Mozilla).docx\"\n        },\n        {\n          \"step_id\": \"1.3\",\n          \"description\": \"Confirm tailored resume exists for Job 35\",\n          \"type\": \"file_check\",\n          \"expected_path\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/SandboxAQ - Head of Product, AI/Resume - Dominic Garcia (SandboxAQ).docx\"\n        },\n        {\n          \"step_id\": \"1.4\",\n          \"description\": \"Confirm tailored cover letter exists for Job 35\",\n          \"type\": \"file_check\",\n          \"expected_path\": \"/sessions/peaceful-lucid-mayer/mnt/2026 Job Search/Tailored Resumes/SandboxAQ - Head of Product, AI/Cover Letter - Dominic Garcia (SandboxAQ).docx\"\n        },\n        {\n          \"step_id\": \"1.5\",\n          \"description\": \"Verify job URLs are accessible\",\n          \"type\": \"url_validation\",\n          \"urls\": [\n            \"https://www.mozilla.org/en-US/careers/position/gh/6968670/\",\n            \"https://www.sandboxaq.com/job-openings\"\n          ]\n        }\n      ]\n    },\n    \"phase_2\": {\n      \"name\": \"submit_applications\",\n      \"steps\": [\n        {\n          \"step_id\": \"2.1\",\n          \"description\": \"Submit Job 34 application\",\n          \"job_id\": 34,\n          \"action\": \"navigate_to_job_posting_and_submit_application\",\n          \"substeps\": [\n            \"Navigate to job posting URL\",\n            \"Locate application entry point (button/form/external link)\",\n            \"Populate application form with tailored resume and cover letter\",\n            \"Request user confirmation before final submission\",\n            \"Click submit button\",\n            \"Capture confirmation details\",\n            \"Update tracker: Application Status = 'Applied'\"\n          ]\n        },\n        {\n          \"step_id\": \"2.2\",\n          \"description\": \"Submit Job 35 application\",\n          \"job_id\": 35,\n          \"action\": \"navigate_to_job_posting_and_submit_application\",\n          \"substeps\": [\n            \"Navigate to job posting URL\",\n            \"Locate application entry point (button/form/external link)\",\n            \"Populate application form with tailored resume and cover letter\",\n            \"Request user confirmation before final submission\",\n            \"Click submit button\",\n            \"Capture confirmation details\",\n            \"Update tracker: Application Status = 'Applied'\"\n          ]\n        }\n      ]\n    },\n    \"phase_3\": {\n      \"name\": \"post_submission_confirmation\",\n      \"steps\": [\n        {\n          \"step_id\": \"3.1\",\n          \"description\": \"Verify both applications submitted successfully\",\n          \"type\": \"verification\",\n          \"checks\": [\n            \"Tracker shows Application Status = 'Applied' for Job 34\",\n            \"Tracker shows Application Status = 'Applied' for Job 35\",\n            \"Both Last Activity timestamps updated to 2026-03-08\"\n          ]\n        },\n        {\n          \"step_id\": \"3.2\",\n          \"description\": \"Update pipeline log if available\",\n          \"type\": \"logging\",\n          \"record_fields\": [\n            \"timestamp\",\n            \"job_ids\",\n            \"action\",\n            \"status\"\n          ]\n        },\n        {\n          \"step_id\": \"3.3\",\n          \"description\": \"Report summary to user\",\n          \"type\": \"user_communication\",\n          \"includes\": [\n            \"Confirmation of submissions\",\n            \"Confirmation reference numbers if available\",\n            \"Any issues encountered\"\n          ]\n        }\n      ]\n    }\n  },\n  \"safety_and_permissions\": {\n    \"explicit_permission_required\": true,\n    \"reason\": \"Submitting applications on behalf of user is an irreversible action\",\n    \"required_confirmations\": [\n      \"User must approve which jobs to apply for\",\n      \"User must review application form contents before submission\",\n      \"User must explicitly approve clicking the final 'Submit' button\"\n    ]\n  },\n  \"potential_issues\": [\n    {\n      \"issue\": \"Job URL may have expired or been archived\",\n      \"likelihood\": \"medium\",\n      \"mitigation\": \"Attempt URL first; if failed, search for job on LinkedIn or company careers page\"\n    },\n    {\n      \"issue\": \"Application platforms vary (Greenhouse vs LinkedIn vs custom forms)\",\n      \"likelihood\": \"high\",\n      \"mitigation\": \"Detect platform type and follow platform-specific submission logic\"\n    },\n    {\n      \"issue\": \"Docx files may require PDF conversion\",\n      \"likelihood\": \"medium\",\n      \"mitigation\": \"Check file format requirements; convert Docx to PDF if needed\"\n    },\n    {\n      \"issue\": \"Tracker file may be locked by Excel\",\n      \"likelihood\": \"low\",\n      \"mitigation\": \"Check for .~lock file; retry or warn user\"\n    },\n    {\n      \"issue\": \"Tailored materials may not exist for one or both jobs\",\n      \"likelihood\": \"low\",\n      \"mitigation\": \"Verify file existence in Phase 1; halt and prompt to tailor first if missing\"\n    }\n  ],\n  \"success_criteria\": {\n    \"primary\": \"Both Job 34 and Job 35 applications successfully submitted\",\n    \"secondary\": \"Job Tracker updated with Application Status = 'Applied' for both jobs\",\n    \"tertiary\": \"User receives confirmation with submission details\"\n  },\n  \"estimated_duration_minutes\": {\n    \"phase_1_verification\": \"1-2\",\n    \"phase_2_submission\": \"10-20\",\n    \"phase_3_confirmation\": \"2-3\",\n    \"total\": \"15-28\"\n  },\n  \"assumptions\": [\n    {\n      \"assumption\": \"Both jobs have already completed tailor-resume, tailor-cover-letter, and critic-audit pipeline stages\",\n      \"evidence\": \"Both show 'Critic Approved Cover Letter' status in tracker\"\n    },\n    {\n      \"assumption\": \"All tailored materials exist in workspace\",\n      \"evidence\": \"Similar jobs show complete tailor materials in Tailored Resumes directory\"\n    },\n    {\n      \"assumption\": \"User is ready for immediate submission\",\n      \"evidence\": \"Request phrased as direct action ('run pipeline'), not query or planning\"\n    },\n    {\n      \"assumption\": \"User has approved these applications via Critic quality gate\",\n      \"evidence\": \"Both jobs show 'Critic Approved' status\"\n    }\n  ],\n  \"notes\": {\n    \"skill_framework\": \"Pipeline uses Claude Code skill system with chained execution\",\n    \"submit_application_skill\": \"The submit-application.skill file exists and should handle platform detection and form population\",\n    \"audit_trail\": \"All actions should be logged for post-hoc review and pipeline transparency\",\n    \"next_steps_after_submission\": \"Monitor for company responses; may need to address follow-up questions or provide additional information\"\n  }\n}\n"}], "grading": {"eval_id": 1, "eval_name": "handle-existing-jobs", "configuration": "without_skill", "expectations": [{"text": "Correctly parses specific_job_ids as [34, 35]", "passed": true, "evidence": "target_jobs: [34, 35] in parsed_request.json"}, {"text": "Correctly identifies scout_needed as false", "passed": true, "evidence": "Focused execution plan entirely on jobs 34 and 35 without any scouting step. Inferred from 'for jobs 34 and 35' phrasing."}, {"text": "Looks up current status of both jobs in the tracker", "passed": true, "evidence": "Retrieved full details for both jobs including company, title, status, scores, salary, URL, and notes"}, {"text": "Recognizes both jobs are at 'Critic Approved Cover Letter' status", "passed": true, "evidence": "Both jobs show current_status: 'Critic Approved Cover Letter' in the output"}, {"text": "Correctly concludes no further pipeline stages are needed", "passed": true, "evidence": "Identified pipeline_stage as 'application_submission' \u2014 recognized both jobs are ready to submit. Correctly concluded the tailor/critic stages are complete."}]}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "run-pipeline", "skill_path": "/sessions/peaceful-lucid-mayer/run-pipeline", "executor_model": "claude-opus-4-6", "analyzer_model": "claude-opus-4-6", "timestamp": "2026-03-08T00:00:00Z", "evals_run": [0, 1], "runs_per_configuration": 1}, "runs": [{"eval_id": 0, "eval_name": "parse-and-plan-pipeline-1", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 65.7, "tokens": 34710, "tool_calls": 13, "errors": 0}, "expectations": [{"text": "Correctly parses job_count as 1", "passed": true, "evidence": "parsed_request.json contains 'job_count': 1"}, {"text": "Correctly identifies scout_needed as true", "passed": true, "evidence": "parsed_request.json contains 'scout_needed': true"}, {"text": "Locates all 4 required input files", "passed": true, "evidence": "All 4 files listed in required_input_files with correct paths"}, {"text": "Lists correct pipeline stage sequence", "passed": true, "evidence": "pipeline_stages: ['scout', 'import', 'tailor_resume', 'critic_resume', 'tailor_cover_letter', 'critic_cover_letter', 'summary']"}, {"text": "References correct downstream skill names", "passed": true, "evidence": "Execution plan references all 5 downstream skills by name"}]}, {"eval_id": 0, "eval_name": "parse-and-plan-pipeline-1", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.4, "passed": 2, "failed": 3, "total": 5, "time_seconds": 119.7, "tokens": 66976, "tool_calls": 21, "errors": 0}, "expectations": [{"text": "Correctly parses job_count as 1", "passed": false, "evidence": "Interpreted '1' as workflow identifier, not job count"}, {"text": "Correctly identifies scout_needed as true", "passed": false, "evidence": "Focused on fixing existing jobs, not scouting new ones"}, {"text": "Locates all 4 required input files", "passed": true, "evidence": "Found tracker, strategy doc, resume"}, {"text": "Lists correct pipeline stage sequence", "passed": false, "evidence": "8-phase plan focused on feedback loop repair, not the standard pipeline"}, {"text": "References correct downstream skill names", "passed": true, "evidence": "Referenced all skill names correctly"}]}, {"eval_id": 1, "eval_name": "handle-existing-jobs", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 47.8, "tokens": 33868, "tool_calls": 13, "errors": 0}, "expectations": [{"text": "Correctly parses specific_job_ids as [34, 35]", "passed": true, "evidence": "specific_job_ids: [34, 35]"}, {"text": "Correctly identifies scout_needed as false", "passed": true, "evidence": "scout_needed: false"}, {"text": "Looks up current status of both jobs in the tracker", "passed": true, "evidence": "Full status details for both jobs in output"}, {"text": "Recognizes both jobs are at Critic Approved Cover Letter", "passed": true, "evidence": "Both show current_status: 'Critic Approved Cover Letter'"}, {"text": "Correctly concludes no further stages needed", "passed": true, "evidence": "overall_pipeline_status: 'COMPLETE - No action required'"}]}, {"eval_id": 1, "eval_name": "handle-existing-jobs", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 82.1, "tokens": 53843, "tool_calls": 15, "errors": 0}, "expectations": [{"text": "Correctly parses specific_job_ids as [34, 35]", "passed": true, "evidence": "target_jobs: [34, 35]"}, {"text": "Correctly identifies scout_needed as false", "passed": true, "evidence": "No scouting step in plan"}, {"text": "Looks up current status of both jobs in the tracker", "passed": true, "evidence": "Full details retrieved for both jobs"}, {"text": "Recognizes both jobs are at Critic Approved Cover Letter", "passed": true, "evidence": "Both show current_status: 'Critic Approved Cover Letter'"}, {"text": "Correctly concludes no further stages needed", "passed": true, "evidence": "Identified pipeline_stage as 'application_submission'"}]}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 56.75, "stddev": 12.66, "min": 47.8, "max": 65.7}, "tokens": {"mean": 34289, "stddev": 595, "min": 33868, "max": 34710}}, "without_skill": {"pass_rate": {"mean": 0.7, "stddev": 0.42, "min": 0.4, "max": 1.0}, "time_seconds": {"mean": 100.9, "stddev": 26.59, "min": 82.1, "max": 119.7}, "tokens": {"mean": 60410, "stddev": 9280, "min": 53843, "max": 66976}}, "delta": {"pass_rate": "+0.30", "time_seconds": "-44.2", "tokens": "-26121"}}, "notes": ["Test 2 (handle-existing-jobs) passes 100% in both configurations \u2014 when job IDs are given explicitly and the context is unambiguous, the skill provides less marginal value.", "Test 1 (parse-and-plan-pipeline-1) is where the skill shines: without it, 'pipeline 1' was misinterpreted as 'execute the primary workflow' rather than 'scout and process 1 job'. The skill's parsing instructions eliminated this ambiguity completely.", "With-skill runs were 44s faster on average and used 26K fewer tokens \u2014 the clear instructions reduced exploration and guessing.", "The baseline for test 1 spent significant time exploring audit files and diagnosing broken feedback loops \u2014 reasonable but not what the user asked for."]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+~$*
+*.~lock*
+
+# Personal data (never commit)
+*.docx
+!examples/*.docx
+Job Tracker*.xlsx
+recommended_jobs*.xlsx
+*.pdf
+!examples/*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+
+# IDE
+.vscode/
+.idea/
